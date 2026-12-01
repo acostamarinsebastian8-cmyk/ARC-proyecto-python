@@ -2,6 +2,7 @@
 Acciones de registro y login del proyecto ARC.
 """
 
+import menu
 import usuarios.usuario as modelo
 
 
@@ -56,31 +57,31 @@ class Acciones:
         except Exception as e:
             print(f"Error en login: {e}")
             
-    def proximasAcciones(self, usuarios):
-            print("""
-            Acciones disponible:
-            1. crear nota
-            2. mostrar tus notas
-            3. eliminar nota
-            4. para salir
-            """)
+    # def proximasAcciones(self, usuario):
+    #         print("""
+    #         \n--- Acciones disponibles ---
+    #         1.
+    #         2. mostrar tus notas
+    #         3. eliminar nota
+    #         4. para salir
+    #         """)
     
-            accion = input("que quieres hacer ? : ")
+    #         accion = input("que quieres hacer ? : ")
     
-            hazEl = notas.acciones.Acciones()
+    #         hazEl = menu.acciones.Acciones()
     
-            if accion == "1":
-                #print("Vamos a crear la nota")
-                hazEl.crear(usuarios)
-                self.proximasAcciones(usuarios)
-            elif accion == "2":
-                #print("vamos a mostrar tu nota")
-                hazEl.mostrar(usuarios)
-                self.proximasAcciones(usuarios)
-            elif accion == "3":
-                #print("vamos a mostrar tu nota")
-                hazEl.eliminar(usuarios)
-                self.proximasAcciones(usuarios)
-            elif accion == "4":
-                print(f"ok {usuarios[1]}, hasta pronto!!!")
-                exit()
+    #         if accion == "1":
+    #             #print("Vamos a crear la nota")
+    #             hazEl.crear(usuario)
+    #             self.proximasAcciones(usuario)
+    #         elif accion == "2":
+    #             #print("vamos a mostrar tu nota")
+    #             hazEl.mostrar(usuario)
+    #             self.proximasAcciones(usuario)
+    #         elif accion == "3":
+    #             #print("vamos a mostrar tu nota")
+    #             hazEl.eliminar(usuario)
+    #             self.proximasAcciones(usuario)
+    #         elif accion == "4":
+    #             print(f"ok {usuario[1]}, hasta pronto!!!")
+    #             exit()
