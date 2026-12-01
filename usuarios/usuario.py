@@ -68,7 +68,7 @@ class Usuario:
         sql = """
             SELECT * FROM usuario
             WHERE correoInstitucional = %s
-            AND decrypt_data(`contrasena`) = %s
+            AND decrypt_data(contrasena) = %s
         """
         # Enviamos el correo y la contraseña tal cual la escribe el usuario
         datos = (self.correo, self.password)

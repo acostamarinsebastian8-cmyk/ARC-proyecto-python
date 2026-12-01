@@ -38,9 +38,6 @@ class Acciones:
             print("\nNo registrado correctamente")
 
     def login(self):
-        """
-        Identifica al usuario y muestra su rol.
-        """
         print("\n--- INICIO DE SESIÓN ---")
         try:
             correo = input("Correo institucional: ")
@@ -49,11 +46,12 @@ class Acciones:
             usuario = modelo.Usuario('', '', '', correo, password, 0, 0, 0, 0)
             login = usuario.identificar()
 
-            if login and correo == login[4]:
+            # Si 'login' tiene datos, significa que el correo y la contraseña coincidieron
+            if login:
+                # login[2] debería ser 'nombres' según tu tabla
                 print(f"\nBienvenido {login[2]}, has ingresado correctamente.")
-                print(f"Tu rol es: {login[7]}")  # idRol
-                # Aquí después mostrarías menú según rol
+                print(f"Tu rol es: {login[7]}") 
             else:
-                print("\nCredenciales incorrectas.")
+                print("\nCredenciales incorrectas. Verifica tu correo y contraseña.")
         except Exception as e:
             print(f"Error en login: {e}")
