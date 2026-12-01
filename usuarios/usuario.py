@@ -35,7 +35,7 @@ class Usuario:
 
         # Usamos encrypt_data(%s) para que MySQL cifre la contraseña
         sql = """
-            INSERT INTO usuarios
+            INSERT INTO usuario
             (numident, nombres, apellidos, correoInstitucional,
             `contrasena`, fechaRegistro, idRol, idCargo, idArea_FK,
             idCentroF_fk, estado)
@@ -70,7 +70,7 @@ class Usuario:
         """
         # Usamos decrypt_data(`contrasena`) = %s para comparar
         sql = """
-            SELECT * FROM usuarios
+            SELECT * FROM usuario
             WHERE correoInstitucional = %s AND decrypt_data(`contrasena`) = %s
         """
         datos = (self.correo, self.password)
