@@ -14,16 +14,16 @@ print("""
               ARC 
 ====================================
 Acciones disponibles:
-    - registro
-    - login
+    1. registro
+    2. login
 """)
 
 hazel = acciones.Acciones()
 accion = input("¿Qué quieres hacer?: ").strip().lower()
 
-if accion == "registro":
+if accion == "1":
     hazel.registro()
-elif accion == "login":
+elif accion == "2":
     hazel.login()
 else:
     print("Acción no válida, ingresa de nuevo")
