@@ -11,7 +11,7 @@ from usuarios import acciones
 
 print("""
 ====================================
-   ARC - Sistema de gestión
+              ARC 
 ====================================
 Acciones disponibles:
     - registro
