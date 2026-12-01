@@ -29,27 +29,24 @@ class Usuario:
 
     def registrar(self):
         """
-        Inserta un usuario en la tabla 'usuarios'.
-        Cifra la contraseña con SHA-256.
+        Inserta un usuario usando la función encrypt_data de MySQL.
         """
         fecha = datetime.datetime.now()
 
-        cifrado = hashlib.sha256()
-        cifrado.update(self.password.encode('utf8'))
-
+        # Usamos encrypt_data(%s) para que MySQL cifre la contraseña
         sql = """
-            INSERT INTO usuario
+            INSERT INTO usuarios
             (numident, nombres, apellidos, correoInstitucional,
-            `contrasena`, fechaRegistro, idRol, idCargo, idArea_FK,
+            `contraseña`, fechaRegistro, idRol, idCargo, idArea_FK,
             idCentroF_fk, estado)
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 'Activo')
+            VALUES (%s, %s, %s, %s, encrypt_data(%s), %s, %s, %s, %s, %s, 'Activo')
         """
         datos = (
             self.numident,
             self.nombres,
             self.apellidos,
             self.correo,
-            cifrado.hexdigest(),
+            self.password, # Pasamos el texto plano
             fecha,
             self.id_rol,
             self.id_cargo,
