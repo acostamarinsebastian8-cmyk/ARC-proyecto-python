@@ -50,7 +50,7 @@ class Acciones:
             if login:
                 # login[2] debería ser 'nombres' según tu tabla
                 print(f"\nBienvenido {login[2]}, has ingresado correctamente.")
-                print(f"Tu rol es: {login[7]}") 
+                print(f"Tu rol es: {login[7]}")
             else:
                 print("\nCredenciales incorrectas. Verifica tu correo y contraseña.")
         except Exception as e:
