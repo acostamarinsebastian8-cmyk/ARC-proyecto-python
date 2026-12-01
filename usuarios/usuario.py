@@ -16,7 +16,7 @@ class Usuario:
     """Representa a un usuario del sistema ARC."""
 
     def __init__(self, numident, nombres, apellidos, correo, password,
-                 id_rol, id_cargo, id_area, id_centro):
+                id_rol, id_cargo, id_area, id_centro):
         self.numident = numident
         self.nombres = nombres
         self.apellidos = apellidos
@@ -40,8 +40,8 @@ class Usuario:
         sql = """
             INSERT INTO usuario
             (numident, nombres, apellidos, correoInstitucional,
-             `contraseña`, fechaRegistro, idRol, idCargo, idArea_FK,
-             idCentroF_fk, estado)
+            `contrasena`, fechaRegistro, idRol, idCargo, idArea_FK,
+            idCentroF_fk, estado)
             VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 'Activo')
         """
         datos = (
@@ -77,7 +77,7 @@ class Usuario:
 
         sql = """
             SELECT * FROM usuario
-            WHERE correoInstitucional = %s AND `contraseña` = %s
+            WHERE correoInstitucional = %s AND `contrasena` = %s
         """
         datos = (self.correo, cifrado.hexdigest())
 
