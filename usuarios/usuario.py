@@ -37,7 +37,7 @@ class Usuario:
         sql = """
             INSERT INTO usuarios
             (numident, nombres, apellidos, correoInstitucional,
-            `contraseña`, fechaRegistro, idRol, idCargo, idArea_FK,
+            `contrasena`, fechaRegistro, idRol, idCargo, idArea_FK,
             idCentroF_fk, estado)
             VALUES (%s, %s, %s, %s, encrypt_data(%s), %s, %s, %s, %s, %s, 'Activo')
         """
@@ -66,17 +66,14 @@ class Usuario:
 
     def identificar(self):
         """
-        Busca al usuario por correo y contraseña cifrada.
-        Retorna la fila completa del usuario si coincide.
+        Busca al usuario usando la función decrypt_data de MySQL.
         """
-        cifrado = hashlib.sha256()
-        cifrado.update(self.password.encode('utf8'))
-
+        # Usamos decrypt_data(`contrasena`) = %s para comparar
         sql = """
-            SELECT * FROM usuario
-            WHERE correoInstitucional = %s AND `contrasena` = %s
+            SELECT * FROM usuarios
+            WHERE correoInstitucional = %s AND decrypt_data(`contrasena`) = %s
         """
-        datos = (self.correo, cifrado.hexdigest())
+        datos = (self.correo, self.password)
 
         cursor.execute(sql, datos)
         return cursor.fetchone()
