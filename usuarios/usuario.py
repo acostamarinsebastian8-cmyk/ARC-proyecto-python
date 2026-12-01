@@ -38,7 +38,7 @@ class Usuario:
         cifrado.update(self.password.encode('utf8'))
 
         sql = """
-            INSERT INTO usuarios
+            INSERT INTO usuario
             (numident, nombres, apellidos, correoInstitucional,
              `contraseña`, fechaRegistro, idRol, idCargo, idArea_FK,
              idCentroF_fk, estado)
@@ -76,7 +76,7 @@ class Usuario:
         cifrado.update(self.password.encode('utf8'))
 
         sql = """
-            SELECT * FROM usuarios
+            SELECT * FROM usuario
             WHERE correoInstitucional = %s AND `contraseña` = %s
         """
         datos = (self.correo, cifrado.hexdigest())
