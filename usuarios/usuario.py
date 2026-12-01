@@ -4,7 +4,6 @@ Adaptado a la tabla 'usuarios' de la base de datos 'registrocalificado'.
 """
 
 import datetime
-import hashlib
 import usuarios.conex as conex
 
 connect = conex.connectar()
@@ -65,15 +64,14 @@ class Usuario:
         return result
 
     def identificar(self):
-        """
-        Busca al usuario usando la función decrypt_data de MySQL.
-        """
-        # Usamos decrypt_data(`contrasena`) = %s para comparar
+        # Consultamos si existe el correo y si su contrasena descifrada es igual a la ingresada
         sql = """
             SELECT * FROM usuario
-            WHERE correoInstitucional = %s AND decrypt_data(`contrasena`) = %s
+            WHERE correoInstitucional = %s
+            AND decrypt_data(`contrasena`) = %s
         """
+        # Enviamos el correo y la contraseña tal cual la escribe el usuario
         datos = (self.correo, self.password)
-
+        
         cursor.execute(sql, datos)
         return cursor.fetchone()
