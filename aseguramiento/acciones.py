@@ -1,4 +1,6 @@
 # Importamos el modelo de usuario para usar la base de datos y consultar los programas
+from datetime import datetime
+
 import usuarios.usuario as modelo
 # Importamos la conexión para hacer las consultas directas
 import usuarios.conex as conex
@@ -8,7 +10,7 @@ connect = conex.connectar()
 database = connect[0]
 cursor = connect[1]
 
-def agregar_registro_calificado(usuario):
+def agregar_registro_calificado(usuario):  
     print("\n--- AGREGAR REGISTRO CALIFICADO ---")
     
     consulta = modelo.Usuario('', '', '', '', '', 0, 0, 0, 0)
