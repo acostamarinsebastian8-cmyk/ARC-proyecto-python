@@ -75,3 +75,11 @@ class Usuario:
         
         cursor.execute(sql, datos)
         return cursor.fetchone()
+
+    def obtener_programas(self):
+        # Esta consulta va a la tabla 'programaformacion' porque ahí es donde
+        # realmente están guardados los nombres de los programas (ej: Análisis y Desarrollo de Software).
+        # La tabla 'registrocalificado' solo guarda las fechas y el estado.
+        sql = "SELECT idPrograma, nombrePrograma FROM programaformacion"
+        cursor.execute(sql)
+        return cursor.fetchall()

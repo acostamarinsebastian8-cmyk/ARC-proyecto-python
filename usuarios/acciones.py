@@ -4,6 +4,13 @@ Acciones de registro y login del proyecto ARC.
 
 import menu
 import usuarios.usuario as modelo
+# Importamos también la conexión para tener acceso al cursor
+import usuarios.conex as conex 
+
+# Creamos la conexión aquí también
+connect = conex.connectar()
+database = connect[0]
+cursor = connect[1]
 
 
 class Acciones:
@@ -38,101 +45,105 @@ class Acciones:
         else:
             print("\nNo registrado correctamente")
 
-        def login(self):
-            print("\n--- INICIO DE SESIÓN ---")
-            try:
-                correo = input("Correo institucional: ")
-                password = input("Contraseña: ")
+    def login(self):
+        print("\n--- INICIO DE SESIÓN ---")
+        try:
+            correo = input("Correo institucional: ")
+            password = input("Contraseña: ")
 
-                usuario = modelo.Usuario('', '', '', correo, password, 0, 0, 0, 0)
-                login = usuario.identificar()
+            usuario = modelo.Usuario('', '', '', correo, password, 0, 0, 0, 0)
+            login = usuario.identificar()
 
-                if login:
-                    print(f"\nBienvenido {login[2]}, has ingresado correctamente.")
-                    
-                    # AQUI DETECTAMOS EL ROL. 
-                    # En tu tabla, el idRol está en la posición 6 (índice 6) según tu INSERT.
-                    # Asumiremos que el ID 7 es "Aseguramiento de Calidad" (según tu base de datos SQL).
-                    id_rol = login[6] 
-                    
-                    if id_rol == 7: # Si es Aseguramiento de Calidad
-                        self.menu_aseguramiento(login)
-                    else:
-                        print("Modulo para este rol en construcción...")
-                        
-                else:
-                    print("\nCredenciales incorrectas.")
-            except Exception as e:
-                print(f"Error en login: {e}")
-
-        def menu_aseguramiento(self, usuario):
-            # Este es el menú exclusivo para el rol de Aseguramiento de Calidad
-            print(f"""
-            \n--- MENÚ ASEGURAMIENTO DE CALIDAD ---
-            Bienvenido {usuario[2]}
-            1. Regresar al menú principal (Login/Registro)
-            2. Crear Autoevaluación (Seleccionar Programa)
-            3. Salir del sistema
-            """)
-            
-            opcion = input("Elige una opción: ")
-            
-            if opcion == "1":
-                # Aquí podrías llamar a un método que te devuelva al inicio del main.py
-                print("Volviendo al menú principal...")
-                # Nota: Para volver al main, tendrías que importar main o reestructurar. 
-                # Por ahora, saldremos para que lo pruebes.
-                import main 
-            elif opcion == "2":
-                self.crear_autoevaluacion()
-                self.menu_aseguramiento(usuario) # Lo devolvemos al menú después de crear
-            elif opcion == "3":
-                exit()
-
-        def crear_autoevaluacion(self):
-            print("\n--- CREAR NUEVA AUTOEVALUACIÓN ---")
-            # 1. Seleccionar el programa de formación
-            # (Asumimos que existe una tabla 'programa' o 'registrocalificado')
-            
-            # Vamos a simular que traemos los programas de la BD
-            # En tu SQL, la tabla es 'registrocalificado', asumamos que tiene un 'nombrePrograma'
-            sql = "SELECT idRegistro, nombrePrograma FROM registrocalificado" 
-            # (Ajusta la consulta según tu tabla real)
-            
-            try:
-                # Reutilizamos la conexión que ya tienes en usuario.py
-                cursor.execute(sql)
-                programas = cursor.fetchall()
+            if login:
+                print(f"\nBienvenido {login[2]}, has ingresado correctamente.")
                 
-                if not programas:
-                    print("No hay programas registrados en el sistema.")
-                    return
-
-                print("\nProgramas disponibles:")
-                for i, prog in enumerate(programas, start=1):
-                    print(f"{i}. {prog[1]}") # prog[1] es el nombre del programa
-                    
-                seleccion = int(input("\nElige el número del programa a evaluar: ")) - 1
+                # Aquí revisamos qué rol tiene el usuario.
+                # Según tu base de datos, el rol 3 es Aseguramiento de Calidad.
+                # El idRol viene en la posición 6 de la tupla 'login'.
+                id_rol = login[6] 
                 
-                if 0 <= seleccion < len(programas):
-                    id_programa = programas[seleccion][0]
-                    print(f"\nHas seleccionado el programa: {programas[seleccion][1]}")
-                    print("Cargando condiciones y registro calificado desde la base de datos...")
-                    
-                    # 2. Traer las condiciones asociadas a ese programa (Simulado)
-                    # En tu SQL, la tabla 'condicion' tiene las condiciones generales.
-                    sql_condiciones = "SELECT idCondicion, nombreCondicion FROM condicion"
-                    cursor.execute(sql_condiciones)
-                    condiciones = cursor.fetchall()
-                    
-                    print("\n--- Condiciones Cargadas ---")
-                    for cond in condiciones:
-                        print(f"- {cond[1]}")
-                        
-                    print("\n¡Autoevaluación creada exitosamente! Ya puedes empezar a asignar evidencias.")
-                    
+                if id_rol == 3: 
+                    # Si es Aseguramiento, lo mandamos a su menú exclusivo
+                    self.menu_aseguramiento(login)
                 else:
-                    print("Selección inválida.")
+                    print("Modulo para este rol en construcción...")
                     
-            except Exception as e:
-                print(f"Error al crear autoevaluación: {e}")
+            else:
+                print("\nCredenciales incorrectas.")
+        except Exception as e:
+            print(f"Error en login: {e}")
+
+    def menu_aseguramiento(self, usuario):
+        # Este es el menú exclusivo para el rol de Aseguramiento de Calidad
+        print(f"""
+        \n=========================================
+        MENÚ ASEGURAMIENTO DE CALIDAD
+        Usuario: {usuario[2]}
+        =========================================
+        1. Regresar al menú principal
+        2. Crear Autoevaluación (Seleccionar Programa)
+        3. Salir del sistema
+        """)
+        
+        opcion = input("Elige una opción: ")
+        
+        if opcion == "1":
+            print("\nVolviendo al menú principal...")
+            # Para volver al inicio, importamos el main. 
+            # (Ojo: esto reiniciará el programa desde cero)
+            import main 
+        elif opcion == "2":
+            self.crear_autoevaluacion()
+            # Después de crear, lo devolvemos al menú para que siga trabajando
+            self.menu_aseguramiento(usuario) 
+        elif opcion == "3":
+            print("Saliendo del sistema...")
+            exit()
+        else:
+            print("Opción no válida.")
+            self.menu_aseguramiento(usuario)
+
+    def crear_autoevaluacion(self):
+        print("\n--- CREAR NUEVA AUTOEVALUACIÓN ---")
+        
+        # 1. Creamos un objeto usuario temporal para poder usar su método de consulta
+        consulta = modelo.Usuario('', '', '', '', '', 0, 0, 0, 0)
+        programas = consulta.obtener_programas()
+        
+        try:
+            if not programas:
+                print("No hay programas registrados en el sistema.")
+                return
+
+            # Mostramos la lista numerada de programas
+            print("\nProgramas disponibles:")
+            for i, prog in enumerate(programas, start=1):
+                # prog[1] es el nombre del programa
+                print(f"{i}. {prog[1]}") 
+                
+            seleccion = int(input("\nElige el número del programa a evaluar: ")) - 1
+            
+            if 0 <= seleccion < len(programas):
+                id_programa = programas[seleccion][0]
+                nombre_programa = programas[seleccion][1]
+                
+                print(f"\nHas seleccionado el programa: {nombre_programa}")
+                print("Cargando registro calificado y condiciones desde la base de datos...")
+                
+                # 2. Traemos las condiciones asociadas a la autoevaluación
+                # En tu SQL, las condiciones generales están en la tabla 'condicion'
+                sql_condiciones = "SELECT idCondicion, nombreCondicion FROM condicion"
+                cursor.execute(sql_condiciones)
+                condiciones = cursor.fetchall()
+                
+                print("\n--- Condiciones Cargadas ---")
+                for cond in condiciones:
+                    print(f"- {cond[1]}")
+                    
+                print("\n¡Autoevaluación creada exitosamente! Ya puedes empezar a asignar evidencias.")
+                
+            else:
+                print("Selección inválida.")
+                
+        except Exception as e:
+            print(f"Error al crear autoevaluación: {e}")
