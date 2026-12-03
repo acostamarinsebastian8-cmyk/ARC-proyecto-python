@@ -9,22 +9,24 @@ Proyecto ARC en Python por consola.
 
 from usuarios import acciones
 
-print("""
-====================================
-              ARC 
-====================================
-Acciones disponibles:
-    1. registro
-    2. login
-""")
+def mostrar_menu_principal():
+    print("""
+    ====================================
+                ARC 
+    ====================================
+    Acciones disponibles:
+        1. registro
+        2. login
+    """)
 
-hazel = acciones.Acciones()
-accion = input("¿Qué quieres hacer?: ").strip().lower()
+    hazel = acciones.Acciones()
+    accion = input("¿Qué quieres hacer?: ").strip().lower()
 
-if accion == "1":
-    hazel.registro()
-elif accion == "2":
-    hazel.login()
-else:
-    print("Acción no válida, ingresa de nuevo")
+    if accion == "1":
+        hazel.registro()
+        mostrar_menu_principal()  # Volvemos a mostrar el menú principal después del registro
+    elif accion == "2":
+        hazel.login()
+    else:
+        print("Acción no válida, ingresa de nuevo")
     
