@@ -70,10 +70,11 @@ def asignar_evidencias(condiciones, usuario):
             
             archivo = input("Nombre del documento a cargar (ej: acta_reunion.pdf): ")
             descripcion = input("Descripción breve del documento: ")
-            
-            # IDs simulados para la prueba
-            id_evaluacion_item = 1 
-            id_item = 1
+
+            # Generamos IDs aleatorios para la evidencia y el item
+            import random
+            id_evaluacion_item = random.randint(2, 100) 
+            id_item = random.randint(2, 40)             
             id_area = 1
             id_usuario = usuario[0] 
             
