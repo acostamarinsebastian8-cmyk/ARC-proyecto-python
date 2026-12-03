@@ -75,31 +75,52 @@ class Acciones:
             print(f"Error en login: {e}")
 
     def menu_aseguramiento(self, usuario):
-        # Para mostrar el nombre en el menú, usamos la posición 2 de la lista
+        # Mostramos el menú con las opciones enumeradas
         print(f"""
         \n=========================================
         MENÚ ASEGURAMIENTO DE CALIDAD
         Usuario: {usuario[2]}
         =========================================
-        1. Regresar al menú principal
-        2. Crear Autoevaluación (Seleccionar Programa)
-        3. Salir del sistema
+        Acciones de aseguramiento de la calidad:
+        1. Asignar evaluadores
+        2. Agregar un registro calificado
+        3. Consultar un registro calificado
+        4. Eliminar programa
+        5. Salir
         """)
         
-        opcion = input("Elige una opción: ")
+        # Pedimos al usuario que ingrese el número de la opción
+        opcion = input("Elige una opción (1-5): ")
         
+        # Evaluamos la opción elegida
         if opcion == "1":
-            print("\nVolviendo al menú principal...")
-            import main 
+            print("\n--- ASIGNAR EVALUADORES ---")
+            # Aquí iría la lógica para asignar evaluadores
+            self.menu_aseguramiento(usuario) # Vuelve a mostrar el menú al terminar
+            
         elif opcion == "2":
-            self.crear_autoevaluacion(usuario)
-            self.menu_aseguramiento(usuario) 
+            print("\n--- AGREGAR REGISTRO CALIFICADO ---")
+            # Aquí llamamos a la función que ya hicimos para crear la autoevaluación
+            self.crear_autoevaluacion(usuario) 
+            self.menu_aseguramiento(usuario) # Vuelve al menú
+            
         elif opcion == "3":
-            print("Saliendo del sistema...")
-            exit()
-        else:
-            print("Opción no válida.")
+            print("\n--- CONSULTAR REGISTRO CALIFICADO ---")
+            # Aquí iría la lógica para mostrar los registros
             self.menu_aseguramiento(usuario)
+            
+        elif opcion == "4":
+            print("\n--- ELIMINAR PROGRAMA ---")
+            # Aquí iría la lógica para eliminar
+            self.menu_aseguramiento(usuario)
+            
+        elif opcion == "5":
+            print("\nSaliendo del sistema...")
+            exit()
+            
+        else:
+            print("\nOpción no válida. Por favor, elige un número del 1 al 5.")
+            self.menu_aseguramiento(usuario) # Si se equivoca, le vuelve a mostrar el menú
 
     def crear_autoevaluacion(self, usuario):
         print("\n--- CREAR NUEVA AUTOEVALUACIÓN ---")
