@@ -29,4 +29,5 @@ def mostrar_menu_principal():
         hazel.login()
     else:
         print("Acción no válida, ingresa de nuevo")
-    
+
+mostrar_menu_principal()    
