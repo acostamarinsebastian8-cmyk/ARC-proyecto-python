@@ -22,7 +22,7 @@ def mostrar_menu(usuario):
         mostrar_menu(usuario) # Vuelve a mostrar el menú
         
     elif opcion == "2":
-        acciones_aseg.crear_autoevaluacion(usuario)
+        acciones_aseg.agregar_registro_calificado(usuario)
         mostrar_menu(usuario) 
         
     elif opcion == "3":

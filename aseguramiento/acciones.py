@@ -8,46 +8,65 @@ connect = conex.connectar()
 database = connect[0]
 cursor = connect[1]
 
-def crear_autoevaluacion(usuario):
-    print("\n--- CREAR NUEVA AUTOEVALUACIÓN (REGISTRO CALIFICADO) ---")
+def agregar_registro_calificado(usuario):
+    print("\n--- AGREGAR REGISTRO CALIFICADO ---")
     
-    # Creamos un usuario temporal para usar la función de consultar programas
     consulta = modelo.Usuario('', '', '', '', '', 0, 0, 0, 0)
     programas = consulta.obtener_programas()
     
     try:
         if not programas:
-            print("No hay programas registrados en el sistema.")
+            print("No hay programas registrados.")
             return
 
-        # Mostramos los programas enumerados
-        print("\nProgramas disponibles:")
+        print("\nSelecciona el programa al que le vas a dar el Registro Calificado:")
         for i, prog in enumerate(programas, start=1):
             print(f"{i}. {prog[1]}") 
             
-        seleccion = int(input("\nElige el número del programa a evaluar: ")) - 1
+        seleccion = int(input("\nElige el número del programa: ")) - 1
         
         if 0 <= seleccion < len(programas):
+            id_programa = programas[seleccion][0]
             nombre_programa = programas[seleccion][1]
             
-            print(f"\nHas seleccionado el programa: {nombre_programa}")
-            print("Cargando condiciones del registro calificado...")
+            # --- LÓGICA DE FECHAS AUTOMÁTICAS ---
+            # 1. Sacamos la fecha de hoy
+            fecha_hoy = datetime.date.today()
             
-            # Traemos las condiciones de la base de datos
-            sql_condiciones = "SELECT idCondicion, nombreCondicion FROM condicion"
-            cursor.execute(sql_condiciones)
-            condiciones = cursor.fetchall()
+            # 2. Como la regla dice que SIEMPRE son 7 años, lo dejamos fijo aquí
+            anios_vigencia = 7
             
-            # Llamamos a la función para asignar evidencias
-            asignar_evidencias(condiciones, usuario)
+            # 3. Calculamos la fecha de vencimiento sumando los 7 años
+            fecha_vencimiento = fecha_hoy.replace(year=fecha_hoy.year + anios_vigencia)
+            
+            # Estado por defecto
+            estado = "Vigente"
+            
+            # Convertimos a texto para MySQL
+            fecha_expedicion_str = fecha_hoy.strftime('%Y-%m-%d')
+            fecha_vencimiento_str = fecha_vencimiento.strftime('%Y-%m-%d')
+            
+            print(f"\nFecha de expedición (Hoy): {fecha_expedicion_str}")
+            print(f"Fecha de vencimiento (A 7 años): {fecha_vencimiento_str}")
+            
+            # --- GUARDAR EN LA BASE DE DATOS ---
+            sql = """
+                INSERT INTO registrocalificado 
+                (fechaExpedicion, fechaVencimiento, añosVigencia, estado, idPrograma, idCentro_FK)
+                VALUES (%s, %s, %s, %s, %s, 1)
+            """
+            datos = (fecha_expedicion_str, fecha_vencimiento_str, anios_vigencia, estado, id_programa)
+            
+            cursor.execute(sql, datos)
+            database.commit()
+            
+            print(f"\n¡Registro Calificado agregado exitosamente para {nombre_programa}!")
             
         else:
             print("Selección inválida.")
             
-    except ValueError:
-        print("Por favor, ingresa un número válido.")
     except Exception as e:
-        print(f"Error al crear autoevaluación: {e}")
+        print(f"Error al guardar el registro: {e}")
 
 def asignar_evidencias(condiciones, usuario):
     print("\n--- CONDICIONES DEL REGISTRO CALIFICADO ---")
