@@ -21,9 +21,10 @@ Acciones disponibles:
 hazel = acciones.Acciones()
 accion = input("¿Qué quieres hacer?: ").strip().lower()
 
-if accion == "1, registro":
+if accion == "1":
     hazel.registro()
-elif accion == "2, login":
+elif accion == "2":
     hazel.login()
 else:
     print("Acción no válida, ingresa de nuevo")
+    
