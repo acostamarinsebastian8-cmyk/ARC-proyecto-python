@@ -2,7 +2,7 @@
 import aseguramiento.acciones as acciones_aseg
 
 def mostrar_menu(usuario):
-    # Este menú solo lo verán los de Aseguramiento. Recibe 'usuario' (la lista con sus datos).
+    # Este menú solo lo verán los de Aseguramiento.
     print(f"""
     \n=========================================
     MENÚ ASEGURAMIENTO DE CALIDAD
@@ -19,11 +19,9 @@ def mostrar_menu(usuario):
     
     if opcion == "1":
         print("\n--- ASIGNAR EVALUADORES ---")
-        # Aquí a futuro llamarías a acciones_aseg.asignar_evaluadores(usuario)
         mostrar_menu(usuario) # Vuelve a mostrar el menú
         
     elif opcion == "2":
-        # Llamamos a la función de la nueva carpeta
         acciones_aseg.crear_autoevaluacion(usuario)
         mostrar_menu(usuario) 
         

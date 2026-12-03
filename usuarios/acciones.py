@@ -2,7 +2,7 @@
 Acciones de registro y login del proyecto ARC.
 """
 
-import aseguramiento
+import aseguramiento.menu as menu_aseg
 import usuarios.usuario as modelo
 import usuarios.conex as conex 
 
@@ -65,7 +65,7 @@ class Acciones:
                 
                 # Verificamos si el rol es el 2 (Aseguramiento de Calidad)
                 if id_rol == 2: 
-                    self.menu_aseguramiento(login)
+                    menu_aseg.mostrar_menu(login)
                 else:
                     print("Menú no disponible para tu rol. Por favor, contacta al administrador.")
                     
