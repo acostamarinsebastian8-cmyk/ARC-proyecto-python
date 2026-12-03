@@ -4,10 +4,8 @@ Acciones de registro y login del proyecto ARC.
 
 import menu
 import usuarios.usuario as modelo
-# Importamos también la conexión para tener acceso al cursor
 import usuarios.conex as conex 
 
-# Creamos la conexión aquí también
 connect = conex.connectar()
 database = connect[0]
 cursor = connect[1]
@@ -28,7 +26,6 @@ class Acciones:
         correo = input("Correo institucional: ")
         password = input("Contraseña: ")
 
-        # En un futuro pueden venir de un SELECT de sus respectivas tablas
         id_rol = int(input("ID Rol: "))
         id_cargo = int(input("ID Cargo: "))
         id_area = int(input("ID Área: "))
@@ -51,22 +48,26 @@ class Acciones:
             correo = input("Correo institucional: ")
             password = input("Contraseña: ")
 
+            # Creamos el usuario temporal para buscarlo en la base de datos
             usuario = modelo.Usuario('', '', '', correo, password, 0, 0, 0, 0)
             login = usuario.identificar()
 
             if login:
-                print(f"\nBienvenido {login[2]}, has ingresado correctamente.")
+                # Esto lo convierte el nombre a texto normal para que se vea bonito.
+                nombre = login[2]
+                if isinstance(nombre, bytes):
+                    nombre = nombre.decode('utf-8')
                 
-                # Aquí revisamos qué rol tiene el usuario.
-                # Según tu base de datos, el rol 3 es Aseguramiento de Calidad.
-                # El idRol viene en la posición 6 de la tupla 'login'.
-                id_rol = login[6] 
+                print(f"\nBienvenido {nombre}, has ingresado correctamente.")
                 
-                if id_rol == 3: 
-                    # Si es Aseguramiento, lo mandamos a su menú exclusivo
+                # esto identifica el rol del usuario para mostrar el menú correspondiente
+                id_rol = login[7] 
+                
+                # Verificamos si el rol es el 2 (Aseguramiento de Calidad)
+                if id_rol == 2: 
                     self.menu_aseguramiento(login)
                 else:
-                    print("Modulo para este rol en construcción...")
+                    print("Menú no disponible para tu rol. Por favor, contacta al administrador.")
                     
             else:
                 print("\nCredenciales incorrectas.")
@@ -74,7 +75,7 @@ class Acciones:
             print(f"Error en login: {e}")
 
     def menu_aseguramiento(self, usuario):
-        # Este es el menú exclusivo para el rol de Aseguramiento de Calidad
+        # Para mostrar el nombre en el menú, usamos la posición 2 de la lista
         print(f"""
         \n=========================================
         MENÚ ASEGURAMIENTO DE CALIDAD
@@ -89,12 +90,9 @@ class Acciones:
         
         if opcion == "1":
             print("\nVolviendo al menú principal...")
-            # Para volver al inicio, importamos el main. 
-            # (Ojo: esto reiniciará el programa desde cero)
             import main 
         elif opcion == "2":
-            self.crear_autoevaluacion()
-            # Después de crear, lo devolvemos al menú para que siga trabajando
+            self.crear_autoevaluacion(usuario)
             self.menu_aseguramiento(usuario) 
         elif opcion == "3":
             print("Saliendo del sistema...")
@@ -103,7 +101,7 @@ class Acciones:
             print("Opción no válida.")
             self.menu_aseguramiento(usuario)
 
-    def crear_autoevaluacion(self):
+    def crear_autoevaluacion(self, usuario):
         print("\n--- CREAR NUEVA AUTOEVALUACIÓN ---")
         
         # 1. Creamos un objeto usuario temporal para poder usar su método de consulta
