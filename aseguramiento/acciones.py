@@ -1,6 +1,5 @@
 # Importamos el modelo de usuario para usar la base de datos y consultar los programas
-from datetime import datetime
-
+import datetime
 import usuarios.usuario as modelo
 # Importamos la conexión para hacer las consultas directas
 import usuarios.conex as conex
@@ -10,7 +9,7 @@ connect = conex.connectar()
 database = connect[0]
 cursor = connect[1]
 
-def agregar_registro_calificado(usuario):  
+def agregar_registro_calificado(usuario):
     print("\n--- AGREGAR REGISTRO CALIFICADO ---")
     
     consulta = modelo.Usuario('', '', '', '', '', 0, 0, 0, 0)
@@ -44,7 +43,7 @@ def agregar_registro_calificado(usuario):
             # Estado por defecto
             estado = "Vigente"
             
-            # Convertimos a texto para MySQL
+            # Convertimos las fechas a texto (ej: "2026-12-03") para que la base de datos las entienda.
             fecha_expedicion_str = fecha_hoy.strftime('%Y-%m-%d')
             fecha_vencimiento_str = fecha_vencimiento.strftime('%Y-%m-%d')
             
@@ -52,23 +51,36 @@ def agregar_registro_calificado(usuario):
             print(f"Fecha de vencimiento (A 7 años): {fecha_vencimiento_str}")
             
             # --- GUARDAR EN LA BASE DE DATOS ---
+            # Preparamos la consulta SQL para insertar el nuevo registro.
             sql = """
-                INSERT INTO registrocalificado 
-                (fechaExpedicion, fechaVencimiento, añosVigencia, estado, idPrograma, idCentro_FK)
-                VALUES (%s, %s, %s, %s, %s, 1)
+            INSERT INTO registrocalificado 
+            (fechaExpedicion, fechaVencimiento, añosVigencia, estado, idPrograma, idCentro_FK)
+            VALUES (%s, %s, %s, %s, %s, 1)
             """
             datos = (fecha_expedicion_str, fecha_vencimiento_str, anios_vigencia, estado, id_programa)
             
-            cursor.execute(sql, datos)
-            database.commit()
-            
-            print(f"\n¡Registro Calificado agregado exitosamente para {nombre_programa}!")
-            
+            # Usamos un bloque try/except especial para atrapar si el programa ya tiene un registro.
+            try:
+                # Intentamos ejecutar el guardado en la base de datos.
+                cursor.execute(sql, datos)
+                database.commit()
+                print(f"\n¡Registro Calificado agregado exitosamente para {nombre_programa}!")
+                
+            except Exception as e:
+                # Si la base de datos nos devuelve un error, revisamos qué tipo de error es.
+                # Si el error dice "Duplicate entry" (entrada duplicada), es porque ese programa ya tiene registro.
+                if "Duplicate entry" in str(e):
+                    print(f"\n[AVISO] El programa '{nombre_programa}' ya tiene un registro calificado en el sistema.")
+                    print("No se puede agregar otro.")
+                else:
+                    # Si es un error diferente (como que se cayó la conexión), lo mostramos tal cual.
+                    print(f"\nError al guardar: {e}")
+                    
         else:
             print("Selección inválida.")
             
-    except Exception as e:
-        print(f"Error al guardar el registro: {e}")
+    except ValueError:
+        print("Por favor, ingresa un número válido.")
 
 def asignar_evidencias(condiciones, usuario):
     print("\n--- CONDICIONES DEL REGISTRO CALIFICADO ---")
