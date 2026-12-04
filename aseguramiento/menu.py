@@ -2,13 +2,16 @@
 import aseguramiento.acciones as acciones_aseg
 
 def mostrar_menu(usuario):
-    # Este menú solo lo verán los de Aseguramiento.
+    # MySQL a veces devuelve el nombre como "bytes".
+    # Esto revisa si es así, y si lo es, lo pasa a texto normal para que se vea bonito.
+    nombre_limpio = usuario[2].decode('utf-8') if isinstance(usuario[2], bytes) else usuario[2]
+    
     print(f"""
     \n=========================================
     MENÚ ASEGURAMIENTO DE CALIDAD
-    Usuario: {usuario[2]}
+    Usuario: {nombre_limpio}
     =========================================
-    1. Asignar evaluadores
+    1. Asignar evaluadores (Crear Evaluación)
     2. Agregar un registro calificado
     3. Consultar un registro calificado
     4. Eliminar programa
@@ -18,8 +21,8 @@ def mostrar_menu(usuario):
     opcion = input("Elige una opción (1-5): ")
     
     if opcion == "1":
-        print("\n--- ASIGNAR EVALUADORES ---")
-        mostrar_menu(usuario) # Vuelve a mostrar el menú
+        acciones_aseg.crear_evaluacion(usuario) 
+        mostrar_menu(usuario)
         
     elif opcion == "2":
         acciones_aseg.agregar_registro_calificado(usuario)
