@@ -11,24 +11,26 @@ def mostrar_menu(usuario):
     MENÚ ASEGURAMIENTO DE CALIDAD
     Usuario: {nombre_limpio}
     =========================================
-    1. Asignar evaluadores (Crear Evaluación)
-    2. Agregar un registro calificado
-    3. Consultar un registro calificado
-    4. Eliminar programa
-    5. Salir
+    1. Asignar evaluadores
+    2. consultar asignación de evaluadores
+    3. Agregar un registro calificado
+    4. Consultar un registro calificado
+    5. crear autoevaluación
+    6. consultar autoevaluación
+    7. Salir
     """)
     
-    opcion = input("Elige una opción (1-5): ")
+    opcion = input("Elige una opción (1-7): ")
     
     if opcion == "1":
         acciones_aseg.crear_evaluacion(usuario) 
         mostrar_menu(usuario)
         
-    elif opcion == "2":
+    elif opcion == "3":
         acciones_aseg.agregar_registro_calificado(usuario)
         mostrar_menu(usuario) 
         
-    elif opcion == "3":
+    elif opcion == "4":
         # Llamamos a la nueva función pasándole el usuario logueado
         acciones_aseg.consultar_registro_calificado(usuario)
         mostrar_menu(usuario)
