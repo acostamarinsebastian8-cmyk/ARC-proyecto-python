@@ -81,38 +81,37 @@ def agregar_registro_calificado(usuario):
             
     except ValueError:
         print("Por favor, ingresa un número válido.")
-        agregar_registro_calificado(usuario)  # Volvemos a llamar la función para que el usuario intente de nuevo
 
-    def consultar_registro_calificado(usuario):
-        print("\n--- CONSULTAR REGISTRO CALIFICADO ---")
-        
-        # 1. Primero mostramos la lista de programas para que el usuario elija cuál quiere ver.
-        consulta = modelo.Usuario('', '', '', '', '', 0, 0, 0, 0)
-        programas = consulta.obtener_programas()
-        
-        try:
-            if not programas:
-                print("No hay programas registrados.")
-                return
-
-            print("\nSelecciona el programa que quieres consultar:")
-            for i, prog in enumerate(programas, start=1):
-                print(f"{i}. {prog[1]}") 
-                
-            seleccion = int(input("\nElige el número del programa: ")) - 1
+def consultar_registro_calificado(usuario):
+    print("\n--- CONSULTAR REGISTRO CALIFICADO ---")
             
-            if 0 <= seleccion < len(programas):
-                id_programa = programas[seleccion][0]
+        # 1. Primero mostramos la lista de programas para que el usuario elija cuál quiere ver.
+    consulta = modelo.Usuario('', '', '', '', '', 0, 0, 0, 0)
+    programas = consulta.obtener_programas()
+            
+    try:
+        if not programas:
+            print("No hay programas registrados.")
+            return
+    
+        print("\nSelecciona el programa que quieres consultar:")
+        for i, prog in enumerate(programas, start=1):
+            print(f"{i}. {prog[1]}") 
+                    
+        seleccion = int(input("\nElige el número del programa: ")) - 1
                 
+        if 0 <= seleccion < len(programas):
+                id_programa = programas[seleccion][0]
+                    
                 # 2. Usamos el método que creamos en usuario.py para buscar en la base de datos
                 registro = consulta.consultar_registro_calificado(id_programa)
-                
+                    
                 # 3. Si 'registro' tiene datos (no es None), los mostramos en pantalla
                 if registro:
                     # Como usamos un JOIN en la consulta, los datos vienen en este orden:
                     # registro[0] = fechaExpedicion, registro[1] = fechaVencimiento
                     # registro[2] = añosVigencia, registro[3] = estado, registro[4] = nombrePrograma
-                    
+                        
                     print("\n=========================================")
                     print(f" REGISTRO CALIFICADO: {registro[4]}")
                     print("=========================================")
@@ -125,11 +124,11 @@ def agregar_registro_calificado(usuario):
                     # Si la consulta no trajo nada, es porque ese programa no tiene registro aún.
                     print(f"\n[AVISO] El programa seleccionado aún no tiene un registro calificado.")
                     print("Puedes agregarlo usando la opción 2 del menú.")
-                    
-            else:
+                        
+        else:
                 print("Selección inválida.")
-                
-        except ValueError:
+                    
+    except ValueError:
             print("Por favor, ingresa un número válido.")
-        except Exception as e:
+    except Exception as e:
             print(f"Error al consultar el registro: {e}")
