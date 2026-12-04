@@ -11,16 +11,17 @@ def mostrar_menu(usuario):
     MENÚ ASEGURAMIENTO DE CALIDAD
     Usuario: {nombre_limpio}
     =========================================
-    1. Asignar evaluadores
-    2. consultar asignación de evaluadores
-    3. Agregar un registro calificado
-    4. Consultar un registro calificado
-    5. crear autoevaluación
-    6. consultar autoevaluación
-    7. Salir
+    1. Agregar un registro calificado
+    2. Consultar un registro calificado
+    3. crear autoevaluación
+    4. consultar autoevaluación
+    5. subir evidencias
+    6. Asignar evaluadores
+    7. consultar asignación de evaluadores
+    8. Salir
     """)
     
-    opcion = input("Elige una opción (1-7): ")
+    opcion = input("Elige una opción (1-8): ")
     
     if opcion == "1":
         acciones_aseg.crear_evaluacion(usuario) 
