@@ -29,7 +29,8 @@ def mostrar_menu(usuario):
         mostrar_menu(usuario) 
         
     elif opcion == "3":
-        print("\n--- CONSULTAR REGISTRO CALIFICADO ---")
+        # Llamamos a la nueva función pasándole el usuario logueado
+        acciones_aseg.consultar_registro_calificado(usuario)
         mostrar_menu(usuario)
         
     elif opcion == "4":

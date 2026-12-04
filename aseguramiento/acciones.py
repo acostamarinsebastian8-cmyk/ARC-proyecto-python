@@ -81,58 +81,55 @@ def agregar_registro_calificado(usuario):
             
     except ValueError:
         print("Por favor, ingresa un número válido.")
+        agregar_registro_calificado(usuario)  # Volvemos a llamar la función para que el usuario intente de nuevo
 
-def asignar_evidencias(condiciones, usuario):
-    print("\n--- CONDICIONES DEL REGISTRO CALIFICADO ---")
-    
-    for i, cond in enumerate(condiciones, start=1):
-        print(f"{i}. {cond[1]}")
+    def consultar_registro_calificado(usuario):
+        print("\n--- CONSULTAR REGISTRO CALIFICADO ---")
         
-    print("0. Volver al menú anterior")
-    
-    try:
-        opcion = int(input("\nElige una condición para asignar evidencia (o 0 para salir): "))
+        # 1. Primero mostramos la lista de programas para que el usuario elija cuál quiere ver.
+        consulta = modelo.Usuario('', '', '', '', '', 0, 0, 0, 0)
+        programas = consulta.obtener_programas()
         
-        if opcion == 0:
-            return 
-            
-        if 1 <= opcion <= len(condiciones):
-            nombre_condicion = condiciones[opcion-1][1]
-            
-            print(f"\n--- Asignando evidencia para: {nombre_condicion} ---")
-            
-            archivo = input("Nombre del documento a cargar (ej: acta_reunion.pdf): ")
-            descripcion = input("Descripción breve del documento: ")
+        try:
+            if not programas:
+                print("No hay programas registrados.")
+                return
 
-            # Generamos IDs aleatorios para la evidencia y el item
-            import random
-            id_evaluacion_item = random.randint(2, 100) 
-            id_item = random.randint(2, 40)             
-            id_area = 1
-            id_usuario = usuario[0] 
+            print("\nSelecciona el programa que quieres consultar:")
+            for i, prog in enumerate(programas, start=1):
+                print(f"{i}. {prog[1]}") 
+                
+            seleccion = int(input("\nElige el número del programa: ")) - 1
             
-            sql = """
-                INSERT INTO evidencia 
-                (idEvaluacionItem_FK, idItem_FK, idArea_FK, idTipoEvidencia_FK, 
-                nombre_archivo, ruta_archivo, descripcion, fecha_carga, idUsuario_Area_FK)
-                VALUES (%s, %s, %s, 1, %s, '/docs/', %s, CURDATE(), %s)
-            """
-            datos = (id_evaluacion_item, id_item, id_area, archivo, descripcion, id_usuario)
-            
-            try:
-                cursor.execute(sql, datos)
-                database.commit()
-                print(f"\n¡Éxito! El documento '{archivo}' ha sido guardado.")
-            except Exception as e:
-                print(f"\nError al guardar en la base de datos: {e}")
-            
-            # Volvemos a llamar a la función para seguir subiendo documentos
-            asignar_evidencias(condiciones, usuario)
-            
-        else:
-            print("Opción inválida.")
-            asignar_evidencias(condiciones, usuario)
-            
-    except ValueError:
-        print("Por favor, ingresa un número válido.")
-        asignar_evidencias(condiciones, usuario)
+            if 0 <= seleccion < len(programas):
+                id_programa = programas[seleccion][0]
+                
+                # 2. Usamos el método que creamos en usuario.py para buscar en la base de datos
+                registro = consulta.consultar_registro_calificado(id_programa)
+                
+                # 3. Si 'registro' tiene datos (no es None), los mostramos en pantalla
+                if registro:
+                    # Como usamos un JOIN en la consulta, los datos vienen en este orden:
+                    # registro[0] = fechaExpedicion, registro[1] = fechaVencimiento
+                    # registro[2] = añosVigencia, registro[3] = estado, registro[4] = nombrePrograma
+                    
+                    print("\n=========================================")
+                    print(f" REGISTRO CALIFICADO: {registro[4]}")
+                    print("=========================================")
+                    print(f" Fecha de Expedición: {registro[0]}")
+                    print(f" Fecha de Vencimiento: {registro[1]}")
+                    print(f" Años de Vigencia:    {registro[2]} años")
+                    print(f" Estado:              {registro[3]}")
+                    print("=========================================")
+                else:
+                    # Si la consulta no trajo nada, es porque ese programa no tiene registro aún.
+                    print(f"\n[AVISO] El programa seleccionado aún no tiene un registro calificado.")
+                    print("Puedes agregarlo usando la opción 2 del menú.")
+                    
+            else:
+                print("Selección inválida.")
+                
+        except ValueError:
+            print("Por favor, ingresa un número válido.")
+        except Exception as e:
+            print(f"Error al consultar el registro: {e}")
