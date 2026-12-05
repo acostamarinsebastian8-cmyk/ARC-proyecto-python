@@ -85,17 +85,19 @@ class Usuario:
         return cursor.fetchall()
 
     def consultar_registro_calificado(self, id_programa):
-        # Armamos la consulta SQL.
-        # Vamos a unir la tabla 'registrocalificado' con 'programaformacion' 
-        # para que en vez de mostrar el ID del programa, nos muestre su nombre real.
+        # Armamos la consulta SQL con la nueva estructura de tu base de datos.
+        # 1. Buscamos en 'registrocalificado' (r) las fechas y el estado.
+        # 2. Hacemos un JOIN con 'programas_centros' (pc) para saber qué programa es.
+        # 3. Hacemos otro JOIN con 'programaformacion' (p) para traer el nombre del programa.
         sql = """
-            SELECT r.fechaExpedicion, r.fechaVencimiento, r.añosVigencia, r.estado, p.nombrePrograma
+            SELECT r.codigoRC, r.fechaInicio, r.fechaFin, r.añosVigencia, r.estado, p.nombrePrograma
             FROM registrocalificado r
-            JOIN programaformacion p ON r.idPrograma = p.idPrograma
-            WHERE r.idPrograma = %s
+            JOIN programas_centros pc ON r.idCentro_FK = pc.idCentros_FK
+            JOIN programaformacion p ON pc.idProgramas_FK = p.idPrograma
+            WHERE p.idPrograma = %s
         """
-        # Ejecutamos la consulta enviando el ID del programa que nos interesa
+        # Ejecutamos la consulta pasando el ID del programa
         cursor.execute(sql, (id_programa,))
         
-        # fetchone() trae solo una fila (porque un programa solo tiene un registro calificado)
+        # fetchone() trae solo una fila porque un programa debería tener un solo registro
         return cursor.fetchone()

@@ -24,23 +24,34 @@ def mostrar_menu(usuario):
     opcion = input("Elige una opción (1-8): ")
     
     if opcion == "1":
-        acciones_aseg.crear_evaluacion(usuario) 
+        acciones_aseg.agregar_registro_calificado(usuario) 
         mostrar_menu(usuario)
         
-    elif opcion == "3":
-        acciones_aseg.agregar_registro_calificado(usuario)
+    elif opcion == "2":
+        acciones_aseg.consultar_registro_calificado(usuario)
         mostrar_menu(usuario) 
         
-    elif opcion == "4":
-        # Llamamos a la nueva función pasándole el usuario logueado
-        acciones_aseg.consultar_registro_calificado(usuario)
+    elif opcion == "3":
+        print("\n--- crear autoevaluación ---")
         mostrar_menu(usuario)
         
     elif opcion == "4":
-        print("\n--- ELIMINAR PROGRAMA ---")
+        print("\n--- consultar autoevaluación ---")
         mostrar_menu(usuario)
-        
+
     elif opcion == "5":
+            print("\n--- subir evidencias ---")
+            mostrar_menu(usuario)
+
+    elif opcion == "6":
+            print("\n--- Asignar evaluadores ---")
+            mostrar_menu(usuario)
+
+    elif opcion == "7":
+            print("\n--- consultar asignación de evaluadores ---")
+            mostrar_menu(usuario)
+        
+    elif opcion == "8":
         print("\nSaliendo del sistema...")
         exit()
         
