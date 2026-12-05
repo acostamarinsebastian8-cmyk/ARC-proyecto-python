@@ -97,21 +97,15 @@ class Usuario:
         return cursor.fetchall()
 
     def consultar_registro_calificado(self, id_programa):
-        # Armamos la consulta SQL con la nueva estructura de tu base de datos.
-        # 1. Buscamos en 'registrocalificado' (r) las fechas y el estado.
-        # 2. Hacemos un JOIN con 'programas_centros' (pc) para saber qué programa es.
-        # 3. Hacemos otro JOIN con 'programaformacion' (p) para traer el nombre del programa.
+        # Actualizamos la consulta para traer también el codigoRC y la fechaRenovacion.
         sql = """
-            SELECT r.codigoRC, r.fechaInicio, r.fechaFin, r.añosVigencia, r.estado, p.nombrePrograma
+            SELECT r.codigoRC, r.fechaInicio, r.fechaFin, r.fechaRenovacion, r.añosVigencia, r.estado, p.nombrePrograma
             FROM registrocalificado r
             JOIN programas_centros pc ON r.idCentro_FK = pc.idCentros_FK
             JOIN programaformacion p ON pc.idProgramas_FK = p.idPrograma
             WHERE p.idPrograma = %s
         """
-        # Ejecutamos la consulta pasando el ID del programa
         cursor.execute(sql, (id_programa,))
-        
-        # fetchone() trae solo una fila porque un programa debería tener un solo registro
         return cursor.fetchone()
 
     def obtener_regional_del_usuario(self, id_centro):
@@ -130,22 +124,18 @@ class Usuario:
         # Si encuentra la regional, la devuelve. Si no, devuelve None.
         return resultado[0] if resultado else None
 
-    def obtener_programas(self, nombre_regional=None) -> list:
-        # Si le pasamos el nombre de una regional, filtramos los programas para que solo salgan los de esa zona.
-        if nombre_regional:
-            sql = """
-                SELECT p.idPrograma, p.nombrePrograma 
-                FROM programaformacion p
-                JOIN programas_centros pc ON p.idPrograma = pc.idProgramas_FK
-                JOIN centroformacion c ON pc.idCentros_FK = c.idCentro
-                JOIN municipio m ON c.idMunicipio_FK = m.idMunicipio
-                JOIN regional r ON m.idRegional_FK = r.idRegional
-                WHERE r.nombreRegional = %s
-            """
-            cursor.execute(sql, (nombre_regional,))
-        else:
-            # Si no hay regional (por ejemplo, si es Dirección General), traemos TODOS los programas.
-            sql = "SELECT idPrograma, nombrePrograma FROM programaformacion"
-            cursor.execute(sql)
-            
-        return cursor.fetchall()
+    def obtener_regional_del_usuario(self, id_centro):
+        # Esta consulta busca a qué regional pertenece el centro de formación del usuario.
+        # Hacemos los JOIN necesarios desde el centro hasta la regional.
+        sql = """
+            SELECT reg.nombreRegional 
+            FROM regional reg
+            JOIN municipio mun ON reg.idRegional = mun.idRegional_FK
+            JOIN centroformacion cen ON mun.idMunicipio = cen.idMunicipio_FK
+            WHERE cen.idCentro = %s
+        """
+        cursor.execute(sql, (id_centro,))
+        resultado = cursor.fetchone()
+        
+        # Si encuentra la regional, la devuelve. Si no, devuelve None.
+        return resultado[0] if resultado else None
