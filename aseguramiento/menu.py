@@ -1,9 +1,11 @@
-# Importamos las acciones de aseguramiento que crearemos en el otro archivo
-import aseguramiento.acciones as acciones_aseg
+# Importamos los módulos específicos de cada subcarpeta
+import aseguramiento.registro_calificado.acciones as reg_cal
+import aseguramiento.autoevaluacion.acciones as autoeval
+import aseguramiento.evidencias.acciones as evid
+import aseguramiento.asignaciones.acciones as asig
 
 def mostrar_menu(usuario):
-    # MySQL a veces devuelve el nombre como "bytes".
-    # Esto revisa si es así, y si lo es, lo pasa a texto normal para que se vea bonito.
+    # Limpiamos el nombre para que no muestre la 'b' de bytes
     nombre_limpio = usuario[2].decode('utf-8') if isinstance(usuario[2], bytes) else usuario[2]
     
     print(f"""
@@ -13,42 +15,42 @@ def mostrar_menu(usuario):
     =========================================
     1. Agregar un registro calificado
     2. Consultar un registro calificado
-    3. crear autoevaluación
-    4. consultar autoevaluación
-    5. subir evidencias
+    3. Crear autoevaluación
+    4. Consultar autoevaluación
+    5. Subir evidencias
     6. Asignar evaluadores
-    7. consultar asignación de evaluadores
+    7. Consultar asignación de evaluadores
     8. Salir
     """)
     
     opcion = input("Elige una opción (1-8): ")
     
     if opcion == "1":
-        acciones_aseg.agregar_registro_calificado(usuario) 
+        reg_cal.agregar_registro_calificado(usuario)
         mostrar_menu(usuario)
         
     elif opcion == "2":
-        acciones_aseg.consultar_registro_calificado(usuario)
-        mostrar_menu(usuario) 
+        reg_cal.consultar_registro_calificado(usuario)
+        mostrar_menu(usuario)
         
     elif opcion == "3":
-        acciones_aseg.crear_autoevaluacion(usuario)
+        autoeval.crear_autoevaluacion(usuario)
         mostrar_menu(usuario)
         
     elif opcion == "4":
-        acciones_aseg.consultar_autoevaluacion(usuario)
+        autoeval.consultar_autoevaluacion(usuario)
         mostrar_menu(usuario)
-
+        
     elif opcion == "5":
-        acciones_aseg.subir_evidencia(usuario)
+        evid.subir_evidencia(usuario)
         mostrar_menu(usuario)
-
+        
     elif opcion == "6":
-        acciones_aseg.asignar_evaluadores(usuario)
+        asig.asignar_evaluadores(usuario)
         mostrar_menu(usuario)
-
+        
     elif opcion == "7":
-        acciones_aseg.consultar_asignaciones(usuario)
+        asig.consultar_asignaciones(usuario)
         mostrar_menu(usuario)
         
     elif opcion == "8":
@@ -56,5 +58,5 @@ def mostrar_menu(usuario):
         exit()
         
     else:
-        print("\nOpción no válida. Por favor, elige un número del 1 al 5.")
+        print("\nOpción no válida. Por favor, elige un número del 1 al 8.")
         mostrar_menu(usuario)
