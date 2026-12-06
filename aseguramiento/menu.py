@@ -32,7 +32,7 @@ def mostrar_menu(usuario):
         mostrar_menu(usuario) 
         
     elif opcion == "3":
-        print("\n--- crear autoevaluación ---")
+        acciones_aseg.crear_autoevaluacion(usuario)
         mostrar_menu(usuario)
         
     elif opcion == "4":

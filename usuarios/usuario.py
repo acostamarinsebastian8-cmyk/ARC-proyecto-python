@@ -139,3 +139,44 @@ class Usuario:
         
         # Si encuentra la regional, la devuelve. Si no, devuelve None.
         return resultado[0] if resultado else None
+
+    def obtener_programas_con_registro(self, nombre_regional):
+        # Esta consulta es igual a la de obtener_programas, pero con un detalle clave:
+        # Hace un JOIN con la tabla 'registrocalificado' (r).
+        # Al hacer el JOIN, si un programa no tiene registro, simplemente no aparecerá en la lista.
+        sql = """
+            SELECT p.idPrograma, p.nombrePrograma, r.idRegistro
+            FROM programaformacion p
+            JOIN programas_centros pc ON p.idPrograma = pc.idProgramas_FK
+            JOIN centroformacion c ON pc.idCentros_FK = c.idCentro
+            JOIN municipio m ON c.idMunicipio_FK = m.idMunicipio
+            JOIN regional reg ON m.idRegional_FK = reg.idRegional
+            JOIN registrocalificado r ON p.idPrograma = r.idPrograma
+            WHERE reg.nombreRegional = %s
+        """
+        cursor.execute(sql, (nombre_regional,))
+        return cursor.fetchall()
+
+    def crear_nueva_evaluacion(self, id_registro, nombre_eval, fecha_inicio, fecha_fin):
+        # Esta función inserta una nueva autoevaluación en la tabla 'evaluacion'.
+        # Le pasamos el ID del registro calificado al que pertenece (idRegistroC_FK).
+        sql = """
+            INSERT INTO evaluacion (idRegistroC_FK, nombreEvaluacion, fecha_inicio, fecha_fin, estadoEvaluacion)
+            VALUES (%s, %s, %s, %s, 'En Curso')
+        """
+        datos = (id_registro, nombre_eval, fecha_inicio, fecha_fin)
+        
+        try:
+            cursor.execute(sql, datos)
+            database.commit()
+            return True
+        except Exception as e:
+            print(f"Error en BD al crear evaluación: {e}")
+            return False
+
+    def obtener_items_por_condicion(self, id_condicion):
+        # Esta consulta busca todos los ítems que le pertenecen a una condición específica.
+        # Usamos el idCondicion_FK que vimos en tu tabla 'items'.
+        sql = "SELECT idItem, nombre_item FROM items WHERE idCondicion_FK = %s"
+        cursor.execute(sql, (id_condicion,))
+        return cursor.fetchall()

@@ -162,3 +162,137 @@ def consultar_registro_calificado(usuario):
             
     except Exception as e:
         print(f"Error al consultar el registro: {e}")
+
+
+def crear_autoevaluacion(usuario):
+    print("\n--- CREAR AUTOEVALUACIÓN ---")
+    
+    consulta = modelo.Usuario('', '', '', '', '', 0, 0, 0, 0)
+    
+    # 1. Sacamos la regional del usuario logueado (posición 9 de la tupla)
+    id_centro_usuario = usuario[9]
+    regional_usuario = consulta.obtener_regional_del_usuario(id_centro_usuario)
+    
+    if not regional_usuario:
+        print("[ERROR] No se pudo determinar tu regional.")
+        return
+
+    # 2. Traemos los programas de esa regional que ya tengan registro calificado
+    programas = consulta.obtener_programas_con_registro(regional_usuario)
+    
+    try:
+        if not programas:
+            print("\n[AVISO] No hay programas con Registro Calificado en tu regional.")
+            return
+
+        print("\nSelecciona el programa para la autoevaluación:")
+        for i, prog in enumerate(programas, start=1):
+            print(f"{i}. {prog[1]}") 
+            
+        seleccion = int(input("\nElige el número del programa: ")) - 1
+        
+        if 0 <= seleccion < len(programas):
+            id_programa = programas[seleccion][0]
+            nombre_programa = programas[seleccion][1]
+            id_registro = programas[seleccion][2] 
+            
+            nombre_eval = input("Escribe un nombre para esta autoevaluación: ")
+            
+            # --- 1. CREAMOS LA EVALUACIÓN PRIMERO ---
+            # Para poder asociarle los ítems, primero necesitamos crear la evaluación en la BD.
+            fecha_inicio = datetime.date.today()
+            fecha_fin = fecha_inicio + datetime.timedelta(days=30)
+            
+            exito_eval = consulta.crear_nueva_evaluacion(
+                id_registro, nombre_eval, 
+                fecha_inicio.strftime('%Y-%m-%d'), fecha_fin.strftime('%Y-%m-%d')
+            )
+            
+            if not exito_eval:
+                print("\nNo se pudo crear la evaluación en la base de datos.")
+                return
+            
+            # Obtenemos el ID de la evaluación que acabamos de crear.
+            cursor.execute("SELECT LAST_INSERT_ID()")
+            id_evaluacion_nueva = cursor.fetchone()[0]
+            print(f"\n¡Evaluación base creada con ID: {id_evaluacion_nueva}!")
+
+            # --- 2. TRAEMOS TODAS LAS CONDICIONES ---
+            cursor.execute("SELECT idCondicion, nombreCondicion FROM condicion")
+            condiciones = list(cursor.fetchall()) # Convertimos a lista para poder modificarla
+            
+            # --- 3. BUCLE PARA ASIGNAR ÍTEMS A LAS CONDICIONES ---
+            # Este bucle se repetirá hasta que la lista de 'condiciones' esté vacía.
+            while len(condiciones) > 0:
+                print("\n--- CONDICIONES PENDIENTES POR ASIGNAR ---")
+                
+                # Mostramos solo las condiciones que aún no se han asignado
+                for i, cond in enumerate(condiciones, start=1):
+                    print(f"{i}. {cond[1]}")
+                    
+                print("0. Terminar y guardar evaluación")
+                
+                opcion_cond = int(input("\nElige el número de la condición para asignar ítems: "))
+                
+                # Si elige 0, terminamos el bucle
+                if opcion_cond == 0:
+                    print("\nTerminando asignación de ítems...")
+                    break
+                
+                # Validamos que elija un número correcto
+                if 1 <= opcion_cond <= len(condiciones):
+                    # Como la lista empieza en 0 en Python, le restamos 1
+                    indice_real = opcion_cond - 1
+                    id_condicion = condiciones[indice_real][0]
+                    nombre_condicion = condiciones[indice_real][1]
+                    
+                    # Traemos los ítems de la condición elegida
+                    items = consulta.obtener_items_por_condicion(id_condicion)
+                    
+                    if not items:
+                        print(f"La condición '{nombre_condicion}' no tiene ítems. Se quitará de la lista.")
+                        condiciones.pop(indice_real) # La quitamos para no volver a mostrarla
+                        continue # Salta a la siguiente iteración del bucle
+                    
+                    print(f"\n--- ÍTEMS DE: {nombre_condicion} ---")
+                    for i, item in enumerate(items, start=1):
+                        print(f"{i}. {item[1]}")
+                        
+                    entrada = input("\nEscribe los números de los ítems a evaluar (separados por coma): ")
+                    
+                    # Procesamos la entrada del usuario
+                    indices_seleccionados = [int(x.strip()) - 1 for x in entrada.split(',')]
+                    
+                    items_validos = []
+                    for idx in indices_seleccionados:
+                        if 0 <= idx < len(items):
+                            items_validos.append(items[idx])
+                            
+                    if items_validos:
+                        # Guardamos cada ítem seleccionado en la base de datos
+                        for item in items_validos:
+                            id_item = item[0]
+                            sql_item = """
+                                INSERT INTO evaluacion_item 
+                                (idEvaluacion_FK, idItem_FK, calificacion_promedio, porcentaje, cantidad_evaluadores)
+                                VALUES (%s, %s, NULL, NULL, NULL)
+                            """
+                            cursor.execute(sql_item, (id_evaluacion_nueva, id_item))
+                        
+                        database.commit()
+                        print(f"\n¡Se guardaron {len(items_validos)} ítems para la condición '{nombre_condicion}'!")
+                        
+                        # QUITAMOS LA CONDICIÓN DE LA LISTA PARA QUE DESAPAREZCA
+                        condiciones.pop(indice_real)
+                    else:
+                        print("No seleccionaste ítems válidos. Intenta de nuevo.")
+                else:
+                    print("Número de condición inválido.")
+            
+            print("\n¡Proceso de creación de autoevaluación terminado!")
+            
+        else:
+            print("Selección inválida.")
+            
+    except ValueError:
+        print("Por favor, ingresa un número válido.")
