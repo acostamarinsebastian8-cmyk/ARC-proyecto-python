@@ -1,6 +1,8 @@
 """
 Acciones de registro y login del proyecto ARC.
 """
+
+import evaluador.menu as menu_eval
 import direccion_general.menu as menu_dg
 import aseguramiento.menu as menu_aseg
 import usuarios.usuario as modelo
@@ -71,7 +73,7 @@ class Acciones:
                     menu_aseg.mostrar_menu(login)
                 elif id_rol == 3:
                     # Rol 3: Evaluador
-                    print("Módulo de Evaluador en construcción...")
+                    menu_eval.mostrar_menu(login)
                 else:
                     print("Menú no disponible para tu rol.")
         except Exception as e:
