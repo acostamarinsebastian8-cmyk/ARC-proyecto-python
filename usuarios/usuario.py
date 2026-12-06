@@ -308,22 +308,19 @@ class Usuario:
             print(f"Error al guardar en asignacion_evaluador: {e}")
             return False
 
-    def actualizar_cantidad_evaluadores(self, id_evaluacion_item):
-        # Esta función cuenta cuántos evaluadores hay en 'asignacion_evaluador' 
-        # para esa evaluación y actualiza la columna en 'evaluacion_item'.
-        # (Nota: Asumimos que id_evaluacion_item es el mismo ID de la evaluación para la prueba).
-        
-        # 1. Contamos cuántos evaluadores hay asignados
-        sql_count = "SELECT COUNT(*) FROM asignacion_evaluador WHERE idEvaluacion_FK = %s"
-        cursor.execute(sql_count, (id_evaluacion_item,))
-        cantidad = cursor.fetchone()[0]
-        
-        # 2. Actualizamos la tabla evaluacion_item
+    def actualizar_cantidad_evaluadores(self, id_evaluacion_item, cantidad_asignada):
+        # Esta función actualiza la columna cantidad_evaluadores en la tabla 'evaluacion_item'.
+        # En lugar de hacer un COUNT en la base de datos (que contaría registros viejos),
+        # le pasamos directamente la 'cantidad_asignada' que acabamos de calcular en Python.
         sql_update = "UPDATE evaluacion_item SET cantidad_evaluadores = %s WHERE idEvaluacionItem = %s"
+        
         try:
-            cursor.execute(sql_update, (cantidad, id_evaluacion_item))
+            # Ejecutamos la actualización enviando la cantidad exacta y el ID del ítem
+            cursor.execute(sql_update, (cantidad_asignada, id_evaluacion_item))
             database.commit()
-            return cantidad
+            
+            # Devolvemos la cantidad para que el programa principal pueda mostrarla
+            return cantidad_asignada
         except Exception as e:
             print(f"Error al actualizar cantidad de evaluadores: {e}")
             return 0

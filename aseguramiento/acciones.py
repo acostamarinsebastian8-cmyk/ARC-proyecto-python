@@ -566,10 +566,11 @@ def asignar_evaluadores(usuario):
                             
                 print(f"\n¡Se asignaron exitosamente {exitos} evaluadores al ítem '{nombre_item}'!")
                 
-                # 6. NUEVO: Actualizamos la cantidad de evaluadores en la tabla 'evaluacion_item'
-                # Usamos el número del ítem elegido como ID simulado (igual que en subir_evidencia).
+                # 6. Actualizamos la cantidad de evaluadores en la tabla 'evaluacion_item'
+                # Le pasamos la variable 'exitos' que sabe exactamente cuántos evaluadores 
+                # se acaban de asignar en este momento (por ejemplo, 4).
                 id_evaluacion_item_simulado = seleccion_item + 1
-                nueva_cantidad = consulta.actualizar_cantidad_evaluadores(id_evaluacion_item_simulado)
+                nueva_cantidad = consulta.actualizar_cantidad_evaluadores(id_evaluacion_item_simulado, exitos)
                 
                 print(f"[INFO] Se actualizó la cantidad de evaluadores en el ítem a: {nueva_cantidad}")
                 
