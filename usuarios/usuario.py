@@ -204,13 +204,16 @@ class Usuario:
         return cursor.fetchall()
 
     def obtener_items_de_evaluacion(self, id_evaluacion):
-        # Esta consulta busca los ítems asociados a una evaluación.
-        # Hacemos un JOIN con la tabla 'items' para traer el nombre real del ítem.
+        # Buscamos los ítems en la tabla evaluacion_item que pertenezcan a esa evaluación.
+        # Hacemos JOIN con la tabla 'items' para traer el nombre real del ítem.
         sql = """
             SELECT i.nombre_item, ei.calificacion_promedio, ei.cantidad_evaluadores
             FROM evaluacion_item ei
             JOIN items i ON ei.idItem_FK = i.idItem
             WHERE ei.idEvaluacion_FK = %s
         """
+        # Ejecutamos la consulta pasando el ID de la evaluación
         cursor.execute(sql, (id_evaluacion,))
+        
+        # Devolvemos todos los resultados encontrados
         return cursor.fetchall()
