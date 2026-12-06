@@ -16,7 +16,7 @@ class Usuario:
     """Representa a un usuario del sistema ARC."""
 
     def __init__(self, numident, nombres, apellidos, correo, password,
-                id_rol, id_cargo, id_area, id_centro):
+                id_rol, id_cargo, id_programa, id_centro):
         self.numident = numident
         self.nombres = nombres
         self.apellidos = apellidos
@@ -24,7 +24,7 @@ class Usuario:
         self.password = password
         self.id_rol = id_rol
         self.id_cargo = id_cargo
-        self.id_area = id_area
+        self.id_programa = id_programa
         self.id_centro = id_centro
 
     def registrar(self):
