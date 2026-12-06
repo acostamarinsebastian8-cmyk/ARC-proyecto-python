@@ -173,6 +173,7 @@ def crear_autoevaluacion(usuario):
     id_centro_usuario = usuario[9]
     regional_usuario = consulta.obtener_regional_del_usuario(id_centro_usuario)
     
+    # Si no encuentra la regional, le avisamos y detenemos el proceso.
     if not regional_usuario:
         print("[ERROR] No se pudo determinar tu regional.")
         return
@@ -181,11 +182,13 @@ def crear_autoevaluacion(usuario):
     programas = consulta.obtener_programas_con_registro(regional_usuario)
     
     try:
+        # Si la lista viene vacía, es porque ningún programa de esa regional tiene registro.
         if not programas:
             print("\n[AVISO] No hay programas con Registro Calificado en tu regional.")
             return
 
         print("\nSelecciona el programa para la autoevaluación:")
+        # Mostramos los programas numerados
         for i, prog in enumerate(programas, start=1):
             print(f"{i}. {prog[1]}") 
             
@@ -199,30 +202,33 @@ def crear_autoevaluacion(usuario):
             nombre_eval = input("Escribe un nombre para esta autoevaluación: ")
             
             # --- 1. CREAMOS LA EVALUACIÓN PRIMERO ---
-            # Para poder asociarle los ítems, primero necesitamos crear la evaluación en la BD.
+            # Definimos las fechas (Hoy y 30 días después)
             fecha_inicio = datetime.date.today()
             fecha_fin = fecha_inicio + datetime.timedelta(days=30)
             
-            exito_eval = consulta.crear_nueva_evaluacion(
+            # AQUÍ VA EL BLOQUE QUE ME PREGUNTASTE
+            # Llamamos al método que crea la evaluación y nos devuelve su ID.
+            id_evaluacion_nueva = consulta.crear_nueva_evaluacion(
                 id_registro, nombre_eval, 
                 fecha_inicio.strftime('%Y-%m-%d'), fecha_fin.strftime('%Y-%m-%d')
             )
             
-            if not exito_eval:
+            # Si la función devolvió None, es porque hubo un error en la base de datos.
+            if not id_evaluacion_nueva:
                 print("\nNo se pudo crear la evaluación en la base de datos.")
                 return
             
-            # Obtenemos el ID de la evaluación que acabamos de crear.
-            cursor.execute("SELECT LAST_INSERT_ID()")
-            id_evaluacion_nueva = cursor.fetchone()[0]
+            # Si todo salió bien, mostramos el mensaje de éxito
             print(f"\n¡Evaluación base creada con ID: {id_evaluacion_nueva}!")
 
             # --- 2. TRAEMOS TODAS LAS CONDICIONES ---
+            # Buscamos las condiciones en la base de datos.
             cursor.execute("SELECT idCondicion, nombreCondicion FROM condicion")
-            condiciones = list(cursor.fetchall()) # Convertimos a lista para poder modificarla
+            # Convertimos a lista para poder ir borrando las condiciones que ya asignamos.
+            condiciones = list(cursor.fetchall()) 
             
             # --- 3. BUCLE PARA ASIGNAR ÍTEMS A LAS CONDICIONES ---
-            # Este bucle se repetirá hasta que la lista de 'condiciones' esté vacía.
+            # Este bucle se repetirá hasta que la lista de 'condiciones' esté vacía o el usuario ponga 0.
             while len(condiciones) > 0:
                 print("\n--- CONDICIONES PENDIENTES POR ASIGNAR ---")
                 
@@ -234,12 +240,12 @@ def crear_autoevaluacion(usuario):
                 
                 opcion_cond = int(input("\nElige el número de la condición para asignar ítems: "))
                 
-                # Si elige 0, terminamos el bucle
+                # Si elige 0, rompemos el bucle y terminamos.
                 if opcion_cond == 0:
                     print("\nTerminando asignación de ítems...")
                     break
                 
-                # Validamos que elija un número correcto
+                # Validamos que elija un número correcto de la lista.
                 if 1 <= opcion_cond <= len(condiciones):
                     # Como la lista empieza en 0 en Python, le restamos 1
                     indice_real = opcion_cond - 1
@@ -249,10 +255,11 @@ def crear_autoevaluacion(usuario):
                     # Traemos los ítems de la condición elegida
                     items = consulta.obtener_items_por_condicion(id_condicion)
                     
+                    # Si la condición no tiene ítems, la quitamos de la lista y avisamos.
                     if not items:
                         print(f"La condición '{nombre_condicion}' no tiene ítems. Se quitará de la lista.")
-                        condiciones.pop(indice_real) # La quitamos para no volver a mostrarla
-                        continue # Salta a la siguiente iteración del bucle
+                        condiciones.pop(indice_real) 
+                        continue # Salta a la siguiente vuelta del bucle
                     
                     print(f"\n--- ÍTEMS DE: {nombre_condicion} ---")
                     for i, item in enumerate(items, start=1):
@@ -260,10 +267,11 @@ def crear_autoevaluacion(usuario):
                         
                     entrada = input("\nEscribe los números de los ítems a evaluar (separados por coma): ")
                     
-                    # Procesamos la entrada del usuario
+                    # Procesamos lo que escribió el usuario. Ej: "1, 3" -> [0, 2] (porque restamos 1).
                     indices_seleccionados = [int(x.strip()) - 1 for x in entrada.split(',')]
                     
                     items_validos = []
+                    # Revisamos que los números que escribió sí existan en la lista de ítems.
                     for idx in indices_seleccionados:
                         if 0 <= idx < len(items):
                             items_validos.append(items[idx])
@@ -272,6 +280,8 @@ def crear_autoevaluacion(usuario):
                         # Guardamos cada ítem seleccionado en la base de datos
                         for item in items_validos:
                             id_item = item[0]
+                            # Los campos de calificación, porcentaje y evaluadores quedan en NULL.
+                            # ¡Estos valores se calcularán después cuando se hagan las asignaciones!
                             sql_item = """
                                 INSERT INTO evaluacion_item 
                                 (idEvaluacion_FK, idItem_FK, calificacion_promedio, porcentaje, cantidad_evaluadores)
@@ -279,6 +289,7 @@ def crear_autoevaluacion(usuario):
                             """
                             cursor.execute(sql_item, (id_evaluacion_nueva, id_item))
                         
+                        # Guardamos todos los cambios de golpe en la base de datos.
                         database.commit()
                         print(f"\n¡Se guardaron {len(items_validos)} ítems para la condición '{nombre_condicion}'!")
                         
@@ -320,8 +331,13 @@ def consultar_autoevaluacion(usuario):
 
         print(f"\n--- AUTOEVALUACIONES EN LA REGIONAL: {regional_usuario} ---")
         for i, ev in enumerate(evaluaciones, start=1):
-            # Mostramos el nombre, el programa, las fechas y el estado
-            print(f"{i}. {ev[1]} | Programa: {ev[5]} | Estado: {ev[4]}")
+            # Si el nombre o el estado vienen vacíos (None) de la BD, mostramos un texto por defecto.
+            # Esto pasa con las evaluaciones viejas que se crearon antes del arreglo.
+            nombre = ev[1] if ev[1] else "Sin nombre asignado"
+            estado = ev[4] if ev[4] else "Sin estado"
+            
+            # Mostramos el nombre, el programa y el estado
+            print(f"{i}. {nombre} | Programa: {ev[5]} | Estado: {estado}")
             
         seleccion = int(input("\nElige el número de la evaluación para ver sus ítems (0 para salir): ")) - 1
         

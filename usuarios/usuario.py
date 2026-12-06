@@ -167,12 +167,17 @@ class Usuario:
         datos = (id_registro, nombre_eval, fecha_inicio, fecha_fin)
         
         try:
+            # Ejecutamos la consulta y guardamos los cambios
             cursor.execute(sql, datos)
             database.commit()
-            return True
+            
+            # En lugar de devolver True, devolvemos el ID de la evaluación recién creada.
+            # cursor.lastrowid es una propiedad de MySQL que da el último ID insertado.
+            return cursor.lastrowid 
+            
         except Exception as e:
             print(f"Error en BD al crear evaluación: {e}")
-            return False
+            return None
 
     def obtener_items_por_condicion(self, id_condicion):
         # Esta consulta busca todos los ítems que le pertenecen a una condición específica.
