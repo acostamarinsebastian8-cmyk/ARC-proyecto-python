@@ -53,28 +53,26 @@ class Acciones:
             login = usuario.identificar()
 
             if login:
-                # Esto lo convierte el nombre a texto normal para que se vea bonito.
-                nombre = login[2]
-                if isinstance(nombre, bytes):
-                    nombre = nombre.decode('utf-8')
+                # 1. Limpiamos el nombre (por si viene con la 'b' de bytes)
+                nombre = login[2].decode('utf-8') if isinstance(login[2], bytes) else login[2]
                 
                 print(f"\nBienvenido {nombre}, has ingresado correctamente.")
                 
-                # esto identifica el rol del usuario para mostrar el menú correspondiente
+                # 2. Según la estructura de tu tabla, el idRol está en la posición 7.
+                # Usamos el número (7) en lugar de la palabra ('idRol').
                 id_rol = login[7] 
                 
-                # Verificamos si el rol es el 2 (Aseguramiento de Calidad)
-                if login['idRol'] == 2: 
-                    self.menu_aseguramiento(login)
-                elif login['idRol'] == 1: 
-                    # Si es Dirección General (Rol 1), lo mandamos a su menú
+                # 3. Redirigimos según el rol
+                if id_rol == 1:
+                    # Rol 1: Dirección General
                     menu_dg.mostrar_menu(login)
-                elif login['idRol'] == 3:
+                elif id_rol == 2:
+                    # Rol 2: Aseguramiento Regional
+                    menu_aseg.mostrar_menu(login)
+                elif id_rol == 3:
+                    # Rol 3: Evaluador
                     print("Módulo de Evaluador en construcción...")
                 else:
                     print("Menú no disponible para tu rol.")
-                    
-            else:
-                print("\nCredenciales incorrectas.")
         except Exception as e:
             print(f"Error en login: {e}")
