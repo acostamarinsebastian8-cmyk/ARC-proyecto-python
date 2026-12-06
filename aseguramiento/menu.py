@@ -40,8 +40,8 @@ def mostrar_menu(usuario):
         mostrar_menu(usuario)
 
     elif opcion == "5":
-            print("\n--- subir evidencias ---")
-            mostrar_menu(usuario)
+        acciones_aseg.subir_evidencia(usuario)
+        mostrar_menu(usuario)
 
     elif opcion == "6":
             print("\n--- Asignar evaluadores ---")

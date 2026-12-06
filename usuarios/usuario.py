@@ -217,3 +217,30 @@ class Usuario:
         
         # Devolvemos todos los resultados encontrados
         return cursor.fetchall()
+
+    def guardar_evidencia(self, id_evaluacion_item, id_item, nombre_archivo, descripcion, id_usuario):
+        # Esta función inserta el registro en la tabla 'evidencia'.
+        # Usamos la fecha actual del sistema con CURDATE().
+        # OJO: La última columna en tu HeidiSQL se llama 'idAseguramiento_FK'.
+        sql = """
+            INSERT INTO evidencia 
+            (idEvaluacionItem_FK, idItem_FK, idArea_FK, idTipoEvidencia_FK, 
+            nombre_archivo, ruta_archivo, descripcion, fecha_carga, idAseguramiento_FK)
+            VALUES (%s, %s, 1, 1, %s, '/docs/', %s, CURDATE(), %s)
+        """
+        datos = (id_evaluacion_item, id_item, nombre_archivo, descripcion, id_usuario)
+        
+        try:
+            cursor.execute(sql, datos)
+            database.commit()
+            return True
+        except Exception as e:
+            print(f"Error al guardar la evidencia en BD: {e}")
+            return False
+
+    def contar_evidencias_por_item(self, id_evaluacion_item):
+        # Esta función cuenta cuántos documentos ya están asociados a un ítem de evaluación.
+        # Nos sirve para validar que no se superen los 4 documentos permitidos.
+        sql = "SELECT COUNT(*) FROM evidencia WHERE idEvaluacionItem_FK = %s"
+        cursor.execute(sql, (id_evaluacion_item,))
+        return cursor.fetchone()[0]
