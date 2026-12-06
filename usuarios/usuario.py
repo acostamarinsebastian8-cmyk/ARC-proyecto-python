@@ -28,17 +28,16 @@ class Usuario:
         self.id_centro = id_centro
 
     def registrar(self):
-        """
-        Inserta un usuario usando la función encrypt_data de MySQL.
-        """
+        # Insertamos el usuario con las columnas exactas de tu tabla HeidiSQL.
+        # NOTA: Quitamos 'idArea_FK' porque esa columna no existe en la tabla 'usuario'.
+        # El programa al que pertenece se guarda en 'programaf_FK'.
         fecha = datetime.datetime.now()
 
-        # Usamos encrypt_data(%s) para que MySQL cifre la contraseña
         sql = """
             INSERT INTO usuario
             (numident, nombres, apellidos, correoInstitucional,
-            `contrasena`, fechaRegistro, idRol, idCargo, idArea_FK,
-            idCentroF_fk, estado)
+            `contrasena`, fechaRegistro, idRol, idCargo, idCentroF_fk,
+            programaf_FK, estado)
             VALUES (%s, %s, %s, %s, encrypt_data(%s), %s, %s, %s, %s, %s, 'Activo')
         """
         datos = (
@@ -46,12 +45,12 @@ class Usuario:
             self.nombres,
             self.apellidos,
             self.correo,
-            self.password, # Pasamos el texto plano
+            self.password, # Pasamos el texto plano para que se encripte
             fecha,
             self.id_rol,
             self.id_cargo,
-            self.id_area,
-            self.id_centro
+            self.id_centro,
+            self.id_programa # Asumimos que el ID del programa viene en esta variable
         )
 
         try:
@@ -61,7 +60,7 @@ class Usuario:
         except Exception as e:
             print("Error al registrar usuario:", e)
             result = [0, self]
-    
+
         return result
 
     def identificar(self):

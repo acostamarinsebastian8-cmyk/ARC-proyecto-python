@@ -28,12 +28,12 @@ class Acciones:
 
         id_rol = int(input("ID Rol: "))
         id_cargo = int(input("ID Cargo: "))
-        id_area = int(input("ID Área: "))
+        id_programa = int(input("ID Programa de Formación: "))
         id_centro = int(input("ID Centro de Formación: "))
 
         usuario = modelo.Usuario(
             numident, nombres, apellidos, correo, password,
-            id_rol, id_cargo, id_area, id_centro
+            id_rol, id_cargo, id_programa, id_centro
         )
         registro = usuario.registrar()
 
