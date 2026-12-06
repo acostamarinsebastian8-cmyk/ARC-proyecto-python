@@ -48,8 +48,8 @@ def mostrar_menu(usuario):
         mostrar_menu(usuario)
 
     elif opcion == "7":
-            print("\n--- consultar asignación de evaluadores ---")
-            mostrar_menu(usuario)
+        acciones_aseg.consultar_asignaciones(usuario)
+        mostrar_menu(usuario)
         
     elif opcion == "8":
         print("\nSaliendo del sistema...")

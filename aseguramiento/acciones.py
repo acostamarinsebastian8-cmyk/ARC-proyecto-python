@@ -581,3 +581,47 @@ def asignar_evaluadores(usuario):
             
     except ValueError:
         print("Por favor, ingresa un número válido.")
+
+def consultar_asignaciones(usuario):
+    print("\n--- CONSULTAR ASIGNACIONES DE EVALUADORES ---")
+    
+    consulta = modelo.Usuario('', '', '', '', '', 0, 0, 0, 0)
+    
+    # 1. Sacamos la regional del usuario logueado (posición 9 de la tupla)
+    id_centro_usuario = usuario[9]
+    regional_usuario = consulta.obtener_regional_del_usuario(id_centro_usuario)
+    
+    if not regional_usuario:
+        print("[ERROR] No se pudo determinar tu regional.")
+        return
+
+    # 2. Traemos las asignaciones de esa regional desde la base de datos
+    asignaciones = consulta.consultar_asignaciones_por_regional(regional_usuario)
+    
+    try:
+        # Si no hay registros, avisamos y salimos
+        if not asignaciones:
+            print(f"\nNo hay asignaciones de evaluadores en la regional {regional_usuario}.")
+            return
+
+        print(f"\n--- ASIGNACIONES EN LA REGIONAL: {regional_usuario} ---")
+        # Recorremos la lista de asignaciones para imprimirlas una por una
+        for i, asig in enumerate(asignaciones, start=1):
+            # El orden de los datos según el SELECT que hicimos es:
+            # asig[0] = idAsignacion
+            # asig[1] = evaluador (nombre limpio)
+            # asig[2] = nombreEvaluacion
+            # asig[3] = nombrePrograma
+            # asig[4] = fecha_finalizacion
+            # asig[5] = estado_asignacion
+            
+            print(f"\n{i}. Evaluador: {asig[1]}")
+            print(f"   Programa: {asig[3]}") # NUEVO: Mostramos el nombre del programa
+            print(f"   Evaluación: {asig[2]}")
+            print(f"   Fecha límite: {asig[4]}")
+            print(f"   Estado: {asig[5]}")
+            print("-" * 50)
+            
+    except Exception as e:
+        # Si algo falla en la base de datos, mostramos el error
+        print(f"Error al consultar las asignaciones: {e}")

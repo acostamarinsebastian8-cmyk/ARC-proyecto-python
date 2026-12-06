@@ -324,3 +324,27 @@ class Usuario:
         except Exception as e:
             print(f"Error al actualizar cantidad de evaluadores: {e}")
             return 0
+
+    def consultar_asignaciones_por_regional(self, nombre_regional):
+        # Esta consulta une varias tablas para traer toda la información de la tarea asignada.
+        # Usamos JOINs para navegar desde 'asignacion' hasta 'programaformacion'.
+        # Usamos decrypt_data para que el nombre del evaluador se vea limpio.
+        sql = """
+            SELECT a.idAsignacion, 
+                   decrypt_data(u.nombres) AS evaluador, 
+                   e.nombreEvaluacion, 
+                   p.nombrePrograma,
+                   a.fecha_finalizacion, 
+                   a.estado_asignacion
+            FROM asignacion a
+            JOIN usuario u ON a.idUsuario_asignado = u.idUsuario
+            JOIN evaluacion e ON a.idEvaluacion_FK = e.idEvaluacion
+            JOIN registrocalificado r ON e.idRegistroC_FK = r.idRegistro
+            JOIN programaformacion p ON r.idPrograma = p.idPrograma
+            JOIN centroformacion cto ON u.idCentroF_fk = cto.idCentro
+            JOIN municipio m ON cto.idMunicipio_FK = m.idMunicipio
+            JOIN regional reg ON m.idRegional_FK = reg.idRegional
+            WHERE reg.nombreRegional = %s
+        """
+        cursor.execute(sql, (nombre_regional,))
+        return cursor.fetchall()
