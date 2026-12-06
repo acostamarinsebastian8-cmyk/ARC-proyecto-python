@@ -1,7 +1,7 @@
 """
 Acciones de registro y login del proyecto ARC.
 """
-
+import direccion_general.menu as menu_dg
 import aseguramiento.menu as menu_aseg
 import usuarios.usuario as modelo
 import usuarios.conex as conex 
@@ -64,10 +64,15 @@ class Acciones:
                 id_rol = login[7] 
                 
                 # Verificamos si el rol es el 2 (Aseguramiento de Calidad)
-                if id_rol == 2: 
-                    menu_aseg.mostrar_menu(login)
+                if login['idRol'] == 2: 
+                    self.menu_aseguramiento(login)
+                elif login['idRol'] == 1: 
+                    # Si es Dirección General (Rol 1), lo mandamos a su menú
+                    menu_dg.mostrar_menu(login)
+                elif login['idRol'] == 3:
+                    print("Módulo de Evaluador en construcción...")
                 else:
-                    print("Menú no disponible para tu rol. Por favor, contacta al administrador.")
+                    print("Menú no disponible para tu rol.")
                     
             else:
                 print("\nCredenciales incorrectas.")
