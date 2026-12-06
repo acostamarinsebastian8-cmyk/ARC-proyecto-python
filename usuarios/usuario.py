@@ -10,6 +10,7 @@ connect = conex.connectar()
 database = connect[0]
 cursor = connect[1]
 
+# Login y registro de usuarios.
 
 class Usuario:
     """Representa a un usuario del sistema ARC."""
@@ -60,7 +61,7 @@ class Usuario:
         except Exception as e:
             print("Error al registrar usuario:", e)
             result = [0, self]
-
+    
         return result
 
     def identificar(self):
@@ -95,6 +96,8 @@ class Usuario:
             cursor.execute(sql)
             
         return cursor.fetchall()
+
+    # Crear registro calificado, consultar registro calificado.
 
     def consultar_registro_calificado(self, id_programa):
         # Actualizamos la consulta para traer también el codigoRC y la fechaRenovacion.
@@ -157,6 +160,8 @@ class Usuario:
         cursor.execute(sql, (nombre_regional,))
         return cursor.fetchall()
 
+    # Crear autoevaluación, consultar autoevaluación.
+
     def crear_nueva_evaluacion(self, id_registro, nombre_eval, fecha_inicio, fecha_fin):
         # Esta función inserta una nueva autoevaluación en la tabla 'evaluacion'.
         # Le pasamos el ID del registro calificado al que pertenece (idRegistroC_FK).
@@ -218,6 +223,8 @@ class Usuario:
         # Devolvemos todos los resultados encontrados
         return cursor.fetchall()
 
+    # subir y guardar evidencias.
+
     def guardar_evidencia(self, id_evaluacion_item, id_item, nombre_archivo, descripcion, id_usuario):
         # Esta función inserta el registro en la tabla 'evidencia'.
         # Usamos la fecha actual del sistema con CURDATE().
@@ -244,3 +251,79 @@ class Usuario:
         sql = "SELECT COUNT(*) FROM evidencia WHERE idEvaluacionItem_FK = %s"
         cursor.execute(sql, (id_evaluacion_item,))
         return cursor.fetchone()[0]
+
+    # Asignar evaluadores a una evaluación.
+
+    def obtener_evaluadores_por_regional(self, nombre_regional):
+        # Esta consulta busca a los usuarios que pertenecen a la regional y que tengan el rol 3 (Evaluador).
+        # IMPORTANTE: Usamos tu propia función 'decrypt_data' para que los nombres se vean limpios,
+        # en lugar de la función CAST que no funcionaba con la encriptación.
+        sql = """
+            SELECT u.idUsuario, 
+                   decrypt_data(u.nombres) AS nombres, 
+                   decrypt_data(u.apellidos) AS apellidos, 
+                   c.nombreCargo
+            FROM usuario u
+            JOIN centroformacion cto ON u.idCentroF_fk = cto.idCentro
+            JOIN municipio m ON cto.idMunicipio_FK = m.idMunicipio
+            JOIN regional r ON m.idRegional_FK = r.idRegional
+            JOIN cargo c ON u.idCargo = c.idCargo
+            WHERE r.nombreRegional = %s AND u.idRol = 3
+        """
+        cursor.execute(sql, (nombre_regional,))
+        return cursor.fetchall()
+
+    def guardar_asignacion(self, id_evaluacion, id_usuario_asigna, id_usuario_asignado):
+        # Esta función inserta una tarea de evaluación en la tabla 'asignacion'.
+        sql = """
+            INSERT INTO asignacion 
+            (fechaRegistroAsignacion, fecha_Inicio, fecha_finalizacion, idUsuario_asigna, idUsuario_asignado, idEvaluacion_FK, estado_asignacion)
+            VALUES (CURDATE(), CURDATE(), DATE_ADD(CURDATE(), INTERVAL 30 DAY), %s, %s, %s, 'Pendiente')
+        """
+        datos = (id_usuario_asigna, id_usuario_asignado, id_evaluacion)
+        
+        try:
+            cursor.execute(sql, datos)
+            database.commit()
+            # Devolvemos el ID de la asignación que se acaba de crear.
+            return cursor.lastrowid
+        except Exception as e:
+            print(f"Error al guardar la asignación: {e}")
+            return None
+
+    def guardar_asignacion_evaluador(self, id_asignacion, id_evaluador, id_evaluacion):
+        # Esta función inserta el registro en la tabla intermedia 'asignacion_evaluador'.
+        sql = """
+            INSERT INTO asignacion_evaluador 
+            (idAsignacion_FK, idEvaluador_FK, idEvaluacion_FK, fechaAsignacion, estado)
+            VALUES (%s, %s, %s, CURDATE(), 'Pendiente')
+        """
+        datos = (id_asignacion, id_evaluador, id_evaluacion)
+        
+        try:
+            cursor.execute(sql, datos)
+            database.commit()
+            return True
+        except Exception as e:
+            print(f"Error al guardar en asignacion_evaluador: {e}")
+            return False
+
+    def actualizar_cantidad_evaluadores(self, id_evaluacion_item):
+        # Esta función cuenta cuántos evaluadores hay en 'asignacion_evaluador' 
+        # para esa evaluación y actualiza la columna en 'evaluacion_item'.
+        # (Nota: Asumimos que id_evaluacion_item es el mismo ID de la evaluación para la prueba).
+        
+        # 1. Contamos cuántos evaluadores hay asignados
+        sql_count = "SELECT COUNT(*) FROM asignacion_evaluador WHERE idEvaluacion_FK = %s"
+        cursor.execute(sql_count, (id_evaluacion_item,))
+        cantidad = cursor.fetchone()[0]
+        
+        # 2. Actualizamos la tabla evaluacion_item
+        sql_update = "UPDATE evaluacion_item SET cantidad_evaluadores = %s WHERE idEvaluacionItem = %s"
+        try:
+            cursor.execute(sql_update, (cantidad, id_evaluacion_item))
+            database.commit()
+            return cantidad
+        except Exception as e:
+            print(f"Error al actualizar cantidad de evaluadores: {e}")
+            return 0

@@ -44,8 +44,8 @@ def mostrar_menu(usuario):
         mostrar_menu(usuario)
 
     elif opcion == "6":
-            print("\n--- Asignar evaluadores ---")
-            mostrar_menu(usuario)
+        acciones_aseg.asignar_evaluadores(usuario)
+        mostrar_menu(usuario)
 
     elif opcion == "7":
             print("\n--- consultar asignación de evaluadores ---")
