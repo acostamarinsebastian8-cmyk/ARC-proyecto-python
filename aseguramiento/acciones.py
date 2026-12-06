@@ -296,3 +296,63 @@ def crear_autoevaluacion(usuario):
             
     except ValueError:
         print("Por favor, ingresa un número válido.")
+
+def consultar_autoevaluacion(usuario):
+    print("\n--- CONSULTAR AUTOEVALUACIONES ---")
+    
+    consulta = modelo.Usuario('', '', '', '', '', 0, 0, 0, 0)
+    
+    # 1. Sacamos la regional del usuario logueado
+    id_centro_usuario = usuario[9]
+    regional_usuario = consulta.obtener_regional_del_usuario(id_centro_usuario)
+    
+    if not regional_usuario:
+        print("[ERROR] No se pudo determinar tu regional.")
+        return
+
+    # 2. Traemos solo las evaluaciones de esa regional
+    evaluaciones = consulta.obtener_evaluaciones_por_regional(regional_usuario)
+    
+    try:
+        if not evaluaciones:
+            print(f"\nNo hay autoevaluaciones creadas en la regional {regional_usuario}.")
+            return
+
+        print(f"\n--- AUTOEVALUACIONES EN LA REGIONAL: {regional_usuario} ---")
+        for i, ev in enumerate(evaluaciones, start=1):
+            # Mostramos el nombre, el programa, las fechas y el estado
+            print(f"{i}. {ev[1]} | Programa: {ev[5]} | Estado: {ev[4]}")
+            
+        seleccion = int(input("\nElige el número de la evaluación para ver sus ítems (0 para salir): ")) - 1
+        
+        if seleccion == -1:
+            return
+            
+        if 0 <= seleccion < len(evaluaciones):
+            id_evaluacion = evaluaciones[seleccion][0]
+            nombre_eval = evaluaciones[seleccion][1]
+            
+            # 3. Traemos los ítems de esa evaluación
+            items = consulta.obtener_items_de_evaluacion(id_evaluacion)
+            
+            print(f"\n=========================================")
+            print(f" ÍTEMS DE LA EVALUACIÓN: {nombre_eval}")
+            print("=========================================")
+            
+            if not items:
+                print("Esta evaluación no tiene ítems asignados.")
+            else:
+                for item in items:
+                    # item[0] = nombre_item, item[1] = calificacion_promedio, item[2] = cantidad_evaluadores
+                    # Como la calificación está en NULL, mostramos un mensaje por defecto
+                    calificacion = "Sin evaluar" if item[1] is None else item[1]
+                    evaluadores = "0" if item[2] is None else item[2]
+                    
+                    print(f"- {item[0]}")
+                    print(f"  Promedio: {calificacion} | Evaluadores asignados: {evaluadores}")
+                    
+        else:
+            print("Selección inválida.")
+            
+    except ValueError:
+        print("Por favor, ingresa un número válido.")

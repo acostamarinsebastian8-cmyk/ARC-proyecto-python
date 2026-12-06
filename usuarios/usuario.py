@@ -180,3 +180,32 @@ class Usuario:
         sql = "SELECT idItem, nombre_item FROM items WHERE idCondicion_FK = %s"
         cursor.execute(sql, (id_condicion,))
         return cursor.fetchall()
+
+    def obtener_evaluaciones_por_regional(self, nombre_regional):
+        # Esta consulta une la evaluación con el registro, el programa y la regional.
+        # Filtra para que solo muestre las evaluaciones de los programas de esa regional.
+        sql = """
+            SELECT e.idEvaluacion, e.nombreEvaluacion, e.fecha_inicio, e.fecha_fin, e.estadoEvaluacion, p.nombrePrograma
+            FROM evaluacion e
+            JOIN registrocalificado r ON e.idRegistroC_FK = r.idRegistro
+            JOIN programaformacion p ON r.idPrograma = p.idPrograma
+            JOIN programas_centros pc ON p.idPrograma = pc.idProgramas_FK
+            JOIN centroformacion c ON pc.idCentros_FK = c.idCentro
+            JOIN municipio m ON c.idMunicipio_FK = m.idMunicipio
+            JOIN regional reg ON m.idRegional_FK = reg.idRegional
+            WHERE reg.nombreRegional = %s
+        """
+        cursor.execute(sql, (nombre_regional,))
+        return cursor.fetchall()
+
+    def obtener_items_de_evaluacion(self, id_evaluacion):
+        # Esta consulta busca los ítems asociados a una evaluación.
+        # Hacemos un JOIN con la tabla 'items' para traer el nombre real del ítem.
+        sql = """
+            SELECT i.nombre_item, ei.calificacion_promedio, ei.cantidad_evaluadores
+            FROM evaluacion_item ei
+            JOIN items i ON ei.idItem_FK = i.idItem
+            WHERE ei.idEvaluacion_FK = %s
+        """
+        cursor.execute(sql, (id_evaluacion,))
+        return cursor.fetchall()

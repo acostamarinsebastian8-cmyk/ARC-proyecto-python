@@ -36,7 +36,7 @@ def mostrar_menu(usuario):
         mostrar_menu(usuario)
         
     elif opcion == "4":
-        print("\n--- consultar autoevaluación ---")
+        acciones_aseg.consultar_autoevaluacion(usuario)
         mostrar_menu(usuario)
 
     elif opcion == "5":
